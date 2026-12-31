@@ -22,9 +22,7 @@ There are two ways to run it:
   stage checklists and gates fixed in its instructions and skills. It runs when you pick it or @mention it.
 
 > [!NOTE]
-> KOA Assistant is a personal project, not made or endorsed by Microsoft. Path A is how KOA is used day to day. The
-> agent package (path B) passes its offline checks against Microsoft's schemas but has not yet been tried in a real
-> tenant; see [OPEN.md](OPEN.md).
+> KOA Assistant is a personal project, not made or endorsed by Microsoft.
 
 ## Why KOA Assistant
 
@@ -41,7 +39,7 @@ There are two ways to run it:
 
 **A. Copilot Chat + memory** (no admin needed if memory is on in your tenant):
 
-1. Clean the KOA package and upload the folder to your OneDrive:
+1. Build a clean KOA folder (same three root folders, projects left out) and upload it to your OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. In Copilot Chat, send the three memory prompts in [docs/setup.md](docs/setup.md#13-save-koa-in-copilot-memory)
    (names and authority, how to work, where KOA lives), with your folder path and package hash filled in.
@@ -89,8 +87,8 @@ Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#
 | KOA files, checked by hash | 5: workflow, chat router, packet schema and template, phase registry | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
 | KOA response contract | operating rules and answer frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
-| Tools | build skills from the spec, offline checks, clean KOA core for SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 68, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
+| Offline checks | 70, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 
@@ -107,7 +105,6 @@ Details: [docs/setup.md](docs/setup.md#29-update). For path A, send prompt 3 aga
 | Use it: tiers, examples, prompt templates for each use case | [docs/usage.md](docs/usage.md) |
 | How it is built: where KOA lives, skills, gate ids, versions, relation to KOA Kit | [docs/design.md](docs/design.md) |
 | Operating manual for KOA itself (Vietnamese) | [docs/vi/manual.md](docs/vi/manual.md) |
-| What is not settled or not tested yet | [OPEN.md](OPEN.md) |
 | Privacy and security | [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) |
 
 Related: [KOA Kit for Claude Code](https://github.com/tranquangkb/KOA-Claude-Kit) carries KOA's knowledge layer into

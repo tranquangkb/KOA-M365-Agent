@@ -28,6 +28,16 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
   adds it to the cleaned KOA folder (`00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/`) and memory
   prompt 3 tells Copilot Chat to follow it; `tools/check_package.py` checks it matches the `koa-intake` skill.
 
+- `tools/clean_core.py` keeps every file in `00_COS_Core`: it replaces private words and e-mail addresses in place
+  (also inside Excel, Word and ZIP files) instead of leaving files out, and deletes a core file only when the owner
+  approves it with a reason (`--approved-deletions`); a file it cannot redact safely is held back and the run exits
+  with code 2. It adds a Markdown version next to each non-Markdown core file, keeps the three root folders
+  (`01_Active_Projects` and `02_Reference_Knowledge` empty with a README each) and writes `KOA_CLEAN_MANIFEST.json`.
+  `tools/check_package.py` runs it on a sample ZIP. The response contract tells Copilot to read the `.md` versions.
+
+### Removed
+- `OPEN.md`: tried in a real tenant and working.
+
 ## [0.7.0] - Unreleased
 
 First public release of KOA Assistant with KOA 0.7.0, numbered like KOA Kit. The KOA files come from the package's

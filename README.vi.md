@@ -21,9 +21,7 @@ Có hai cách chạy:
   stage và gate nằm cố định trong chỉ dẫn và skill. Agent chạy khi bạn chọn nó hoặc @mention nó.
 
 > [!NOTE]
-> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ. Cách A là cách KOA đang được dùng hằng ngày. Gói
-> agent (cách B) qua các kiểm tra offline theo schema của Microsoft nhưng chưa được thử trên tenant thật; xem
-> [OPEN.md](OPEN.md).
+> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ.
 
 ## Vì sao dùng KOA Assistant
 
@@ -40,7 +38,7 @@ Có hai cách chạy:
 
 **A. Copilot Chat + memory** (không cần admin nếu tenant đang bật memory):
 
-1. Làm sạch gói KOA và tải thư mục lên OneDrive:
+1. Build thư mục KOA sạch (giữ ba thư mục gốc, bỏ dự án) và tải lên OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. Trong Copilot Chat, gửi ba prompt memory ở [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)
    (tên gọi và authority, cách làm việc, KOA nằm ở đâu), đã điền đường dẫn thư mục và hash của gói.
@@ -87,8 +85,8 @@ Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md]
 | File KOA, kiểm bằng hash | 5: workflow, chat router, schema và template packet, registry phase | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
 | Hợp đồng trả lời KOA | quy tắc vận hành và khung trả lời cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
-| Công cụ | sinh skill từ spec, kiểm tra offline, làm sạch lõi KOA cho SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 68, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
+| Kiểm tra offline | 70, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 
@@ -105,7 +103,6 @@ provision lại agent hoặc tải lại các skill đã đổi (cách B). Khi K
 | Sử dụng: tier, ví dụ, prompt template cho từng use case | [docs/vi/su-dung.md](docs/vi/su-dung.md) |
 | Thiết kế: KOA nằm ở đâu, skill, mã gate, phiên bản, quan hệ với KOA Kit | [docs/vi/thiet-ke.md](docs/vi/thiet-ke.md) |
 | Hướng dẫn vận hành KOA (manual) | [docs/vi/manual.md](docs/vi/manual.md) |
-| Những gì chưa chốt hoặc chưa thử | [OPEN.md](OPEN.md) |
 | Quyền riêng tư và bảo mật | [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) |
 
 Liên quan: [KOA Kit for Claude Code](https://github.com/tranquangkb/KOA-Claude-Kit) mang lớp tri thức của KOA vào
