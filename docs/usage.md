@@ -7,12 +7,12 @@ Back to [README](../README.md). [Tiếng Việt](vi/su-dung.md)
 - **Path A, Copilot Chat + memory:** ask in any Copilot Chat session once the three KOA memories are saved
   ([setup 1.3](setup.md#13-save-koa-in-copilot-memory)). Copilot decides when a memory applies, so for important work
   start the prompt with "Apply KOA" or use a template below.
-- **Path B, the agent:** pick **KOA Assistant** in the agent list, or @mention it. The answer frame, stage checklists
-  and gates below always apply there.
+- **Path B, the agent:** pick **KOA Assistant** in the agent list, or @mention it. The output modes, quality gate,
+  stage checklists and gates below always apply there.
 
 Both paths follow the same rules: the [KOA response contract](../koa/contract/KOA_RESPONSE_CONTRACT.md) (operating
-rules and answer frame) is in the agent's koa-intake skill and, for path A, in your KOA folder, where memory prompt 3
-tells Copilot to read it.
+rules, output modes, quality gate) and the [output templates](../koa/templates/) are in the agent's koa-intake skill
+and, for path A, in your KOA folder, where memory prompts 2 and 3 tell Copilot to use them.
 
 ## How a conversation goes
 
@@ -30,12 +30,21 @@ tells Copilot to read it.
    asks one question only when a missing choice would change the result.
 4. It reads the sources it is allowed to read, and marks every claim VERIFIED, FROM_SOURCE, REPORTED or INFERENCE.
 5. It gives gate statuses honestly: PASS only when a check ran with evidence; otherwise NOT_RUN, OPEN or HOLD.
-6. It uses a fixed **answer frame**. T2 and T3 answers open with one line (tier, stages, gates, baseline, status) and
-   close with Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence and Next steps (and who decides). T1
-   answers have a short header and close with Evidence, Open items and Next steps; T0 has none.
-7. It compares every date with today and says when a deadline has passed. Architecture, design, migration and
-   integration answers always include a **Security risks** section.
-8. It does not generate or promote artifacts while a needed input is OPEN or HOLD, except as a labelled CANDIDATE.
+6. It picks an **output mode** for the reader. **Brief** (for a manager or customer: "report to my manager",
+   "báo cáo sếp"): at most 250 words, conclusion and status first, the decision needed, 3-5 key points, up to 3 risks,
+   the next step, no internal ids. **Working** (the default): at most 400 words, answer first, at most 3 open items,
+   one status line. **Audit** (when you ask for full detail or the task is T3): the full frame, a header line with
+   tier, stages, gates, baseline and status, then Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence
+   and Next steps. A document you ask for follows a template: report brief, decision record, design note or work
+   document (plan, specification, procedure, record).
+7. It writes in plain language (ISO 24495-1): each fact once, short sentences, the result rather than the process. It
+   compares every date with today and says when a deadline has passed. Architecture, design, migration and
+   integration answers always name their **security risks**.
+8. Before it answers, it runs the **output quality gate**: 13 checks (mode and reader, template, length, bottom line
+   first, plain language, no internal codes in a Brief, no repetition, labelled claims, sources, dates, security
+   risks, isolation and privacy, honest status). It revises on a fail and shows one line, `QA: passed 13/13`; the
+   full checklist appears only in Audit mode.
+9. It does not generate or promote artifacts while a needed input is OPEN or HOLD, except as a labelled CANDIDATE.
 
 The agent prepares; people decide. It never approves, releases or changes files. For T3 work it drafts the change
 list and the plan, and a person or a runner does the change.
@@ -97,6 +106,7 @@ Copilot Chat (path A) and in the agent (path B).
 | UC-10 | Plan code or IaC work | T3 | koa-stages, koa-gates |
 | UC-11 | Release checklist | T3 | koa-change, koa-stages |
 | UC-12 | SHA-256 of a file | T1 | Code Interpreter |
+| UC-13 | Report for a manager (Brief mode) | T1-T2 | koa-intake (report brief template) |
 
 UC-01 is a greeting or thanks (T0) and needs no template.
 
@@ -184,4 +194,10 @@ I need: the S13 reconciliation, the S14 checklist, rollback and the non-producti
 **UC-12 Hash**
 ```text
 (upload a file) Compute the SHA-256 of this file and give its name and size.
+```
+
+**UC-13 Report for a manager**
+```text
+Report to my manager on <project or topic>, Brief mode, one page. Use the report brief template: status, the
+decision I need and by when, 3-5 key points, top risks, next step. No internal ids. Sources: <files or folder>.
 ```

@@ -17,7 +17,7 @@ Có hai cách chạy:
 
 - **A. Copilot Chat + memory (cách chính).** Đưa file KOA lên OneDrive và lưu ba prompt memory. Từ đó KOA áp dụng
   trong mọi phiên Copilot Chat, không cần cài gì.
-- **B. Agent KOA Assistant (tùy chọn).** Declarative agent dựng từ repo này, quy tắc KOA, khung trả lời, checklist
+- **B. Agent KOA Assistant (tùy chọn).** Declarative agent dựng từ repo này, quy tắc KOA, chế độ đầu ra, cổng chất lượng, checklist
   stage và gate nằm cố định trong chỉ dẫn và skill. Agent chạy khi bạn chọn nó hoặc @mention nó.
 
 > [!NOTE]
@@ -27,8 +27,12 @@ Có hai cách chạy:
 
 - **KOA ở mọi cuộc chat.** Với memory, Copilot Chat áp dụng KOA trong mọi phiên; agent bổ sung đủ workflow, chat
   router, schema packet, registry phase và gate của module, chép từ gói KOA và kiểm bằng hash.
-- **Không khẳng định khi không có nguồn.** Mỗi câu trả lời gắn nhãn VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE cho
-  từng khẳng định và kết thúc bằng điều đã xác nhận, candidate, giả định, mục mở, blocker, bằng chứng và bước tiếp theo.
+- **Ngắn gọn theo người đọc.** Ba chế độ đầu ra: Báo cáo cho cấp trên (một trang, kết luận trước, không mã nội bộ),
+  Làm việc là mặc định (tối đa 400 chữ), Kiểm toán khi cần hồ sơ đầy đủ. Tài liệu theo bốn mẫu dựa trên BLUF, ADR,
+  ISO/IEC/IEEE 42010 và 15289, viết bằng ngôn ngữ dễ hiểu (ISO 24495-1).
+- **Kiểm trước khi gửi.** Mọi câu trả lời qua cổng chất lượng đầu ra 13 mục; bạn chỉ thấy một dòng `QA: passed 13/13`.
+- **Không khẳng định khi không có nguồn.** Mỗi khẳng định gắn nhãn VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE (nói
+  bằng lời trong chế độ Báo cáo).
 - **Gate trung thực.** Gate chỉ PASS khi kiểm tra thật sự đã chạy và có bằng chứng; còn lại là NOT_RUN, OPEN hoặc HOLD.
 - **Con người quyết định.** Agent không phê duyệt, phát hành hay sửa file; agent soạn hồ sơ và nêu ai quyết định.
 - **Dữ liệu của bạn vẫn là của bạn.** Agent chỉ đọc vị trí SharePoint bạn giao, với quyền của người đang đăng nhập.
@@ -38,7 +42,8 @@ Có hai cách chạy:
 
 **A. Copilot Chat + memory** (không cần admin nếu tenant đang bật memory):
 
-1. Build thư mục KOA sạch (giữ ba thư mục gốc, bỏ dự án) và tải lên OneDrive:
+1. Build thư mục KOA sạch (giữ ba thư mục gốc, bỏ dự án, chỉ giữ định dạng chuẩn md, json, yaml) và tải lên
+   OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. Trong Copilot Chat, gửi ba prompt memory ở [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)
    (tên gọi và authority, cách làm việc, KOA nằm ở đâu), đã điền đường dẫn thư mục và hash của gói.
@@ -74,7 +79,7 @@ KOA chọn tier theo chat router, rồi chỉ chạy các stage mà tier đó c�
 
 **Yêu cầu → gói COMPACT_V3 → nguồn và truy vết → chọn gate → checklist từng stage → hồ sơ cho người quyết định**
 
-Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
+Prompt sẵn để chép cho mười ba use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
 
 ## Bên trong có gì
 
@@ -84,9 +89,10 @@ Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md]
 | Skill | 8: intake, resolve, evidence, gates, review, stages, change, reference | `appPackage/skills/` |
 | File KOA, kiểm bằng hash | 5: workflow, chat router, schema và template packet, registry phase | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
-| Hợp đồng trả lời KOA | quy tắc vận hành và khung trả lời cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
+| Hợp đồng trả lời KOA | quy tắc vận hành, chế độ đầu ra, quy tắc viết, cổng chất lượng và khung kiểm toán cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
+| Mẫu tài liệu đầu ra | báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế, tài liệu công việc; trong skill koa-intake và thư mục KOA | `koa/templates/` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 70, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 87, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 

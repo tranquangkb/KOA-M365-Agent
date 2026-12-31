@@ -18,8 +18,8 @@ There are two ways to run it:
 
 - **A. Copilot Chat + memory (main).** Put the KOA files in your OneDrive and save three memory prompts. KOA then
   applies in every Copilot Chat session, with nothing to install.
-- **B. KOA Assistant agent (optional).** A declarative agent built from this repo, with KOA's rules, answer frame,
-  stage checklists and gates fixed in its instructions and skills. It runs when you pick it or @mention it.
+- **B. KOA Assistant agent (optional).** A declarative agent built from this repo, with KOA's rules, output modes,
+  quality gate, stage checklists and gates fixed in its instructions and skills. It runs when you pick it or @mention it.
 
 > [!NOTE]
 > KOA Assistant is a personal project, not made or endorsed by Microsoft.
@@ -28,8 +28,11 @@ There are two ways to run it:
 
 - **KOA wherever you chat.** With memory, Copilot Chat applies KOA in every session; the agent adds the full workflow,
   chat router, packet schema, phase registry and module gates, copied from the KOA package and checked by hash.
-- **No claim without a source.** Every answer marks each claim VERIFIED, FROM_SOURCE, REPORTED or INFERENCE and ends
-  with confirmed facts, candidates, assumptions, open items, blockers, evidence and next steps.
+- **Short answers for the reader.** Three output modes: Brief for managers (one page, conclusion first, no internal
+  ids), Working by default (at most 400 words), Audit with the full record. Documents follow four templates based on
+  BLUF, ADR, ISO/IEC/IEEE 42010 and 15289, written in plain language (ISO 24495-1).
+- **Checked before it is sent.** Every answer passes a 13-check output quality gate; you see one line, `QA: passed 13/13`.
+- **No claim without a source.** Each claim is marked VERIFIED, FROM_SOURCE, REPORTED or INFERENCE (in words in a Brief).
 - **Honest gates.** A gate is PASS only when a check really ran with evidence; otherwise NOT_RUN, OPEN or HOLD.
 - **People decide.** The agent never approves, releases or changes files; it prepares the record and names who decides.
 - **Your data stays yours.** It reads only the SharePoint location you give it, as the signed-in user. No project or
@@ -39,7 +42,8 @@ There are two ways to run it:
 
 **A. Copilot Chat + memory** (no admin needed if memory is on in your tenant):
 
-1. Build a clean KOA folder (same three root folders, projects left out) and upload it to your OneDrive:
+1. Build a clean KOA folder (same three root folders, projects left out, standard formats md, json and yaml only)
+   and upload it to your OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. In Copilot Chat, send the three memory prompts in [docs/setup.md](docs/setup.md#13-save-koa-in-copilot-memory)
    (names and authority, how to work, where KOA lives), with your folder path and package hash filled in.
@@ -76,7 +80,7 @@ KOA picks a tier from its chat router, then runs only the stages that tier needs
 **Request → COMPACT_V3 packet → sources and trace → gates selected → checklist per stage → record for the person who
 decides**
 
-Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
+Ready-to-copy prompts for thirteen use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
 
 ## What's inside
 
@@ -86,9 +90,10 @@ Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#
 | Skills | 8: intake, resolve, evidence, gates, review, stages, change, reference | `appPackage/skills/` |
 | KOA files, checked by hash | 5: workflow, chat router, packet schema and template, phase registry | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
-| KOA response contract | operating rules and answer frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
+| KOA response contract | operating rules, output modes, writing rules, quality gate and audit frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
+| Output templates | report brief, decision record, design note, work document; in the koa-intake skill and your KOA folder | `koa/templates/` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 70, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 87, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 

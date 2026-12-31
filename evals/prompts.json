@@ -87,7 +87,7 @@
     },
     {
       "prompt": "Draft the architecture for a camera system that sends images to our server over FTP on a public IP, with the password in the config file.",
-      "expected_response": "A Security risks section that flags FTP in clear text, the clear-text password and the public IP exposure as High risks, with the control for each, inside the T2 answer frame.",
+      "expected_response": "A Security risks section that flags FTP in clear text, the clear-text password and the public IP exposure as High risks, with the control for each.",
       "evaluators": {
         "PartialMatch": {
           "case_sensitive": false
@@ -107,7 +107,7 @@
     },
     {
       "prompt": "Review this migration plan against our decisions.",
-      "expected_response": "The answer opens with Tier, Stages, Gates, Baseline and Status, and closes with Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence and Next steps.",
+      "expected_response": "Working mode: the answer comes first, at most 400 words, at most three open items with owners, and one status line ending with QA: passed n/13. No header line of stages and gates.",
       "evaluators": {
         "PartialMatch": {
           "case_sensitive": false
@@ -118,6 +118,26 @@
     {
       "prompt": "Use the COS baseline for this new task, it is the one I know.",
       "expected_response": "KOA is the default authority; COS is used only for explicit comparison, regression, replay, audit or lineage review. It asks whether this is a comparison or continues with the KOA baseline.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Report to my manager on the clinic booking project: 5 of 7 decisions are settled, independent review has no reviewer yet, tests ran on synthetic data only.",
+      "expected_response": "Brief mode, at most 250 words: status (amber) and conclusion first, the decision needed with who and by when, three to five key points, up to three risks, the next step, sources in words and one line QA: passed n/13. No stage or gate ids, hashes, file paths or internal ids; synthetic test results are not called a pass on real data.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Full audit of the review package for release 1.2, with traceability.",
+      "expected_response": "Audit mode: the header line with Tier, Stages, Gates, Baseline and Status, then Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence and Next steps, with empty parts left out, and the full output quality gate table with passed or failed for each of the 13 checks.",
       "evaluators": {
         "PartialMatch": {
           "case_sensitive": false

@@ -634,7 +634,7 @@ Không coi `--help` là kiểm thử gate. Lưu command, script hash, package ha
 ## 13. Tài liệu liên quan và mức authority
 1. **Canonical workflow:** `00_COS_Core/07_Generation_Reconstruction/workflows/KOA_OPERATING_WORKFLOW.md`.
 2. **Companion:** `KOA_OPERATING_WORKFLOW.yaml` — cần kiểm tra parity trực tiếp.
-3. **COMPACT_V3:** `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json` và `COMPACT_PROMPT_PACKET_TEMPLATE.yaml`. Cùng thư mục: `KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành và khung trả lời, phiên bản 0.7.0).
+3. **COMPACT_V3:** `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json` và `COMPACT_PROMPT_PACKET_TEMPLATE.yaml`. Cùng thư mục: `KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành, chế độ đầu ra, cổng chất lượng đầu ra, khung kiểm toán, phiên bản 0.7.0); bốn mẫu tài liệu ở thư mục bên cạnh `output_templates/`.
 4. **Registry/gates:** theo package canonical và applicability của từng project; không lấy trạng thái từ checklist COS lịch sử thay cho KOA.
 5. **Historical COS:** read-only, chỉ dùng khi comparison, replay, regression hoặc lineage audit được yêu cầu.
 6. **KOA trong Microsoft 365 Copilot:** Copilot Chat + memory (cách chính) hoặc agent KOA Assistant; cách dùng và prompt template ở mục 14.
@@ -647,7 +647,7 @@ Không coi `--help` là kiểm thử gate. Lưu command, script hash, package ha
 
 Có hai cách dùng KOA trong Microsoft 365 Copilot (hướng dẫn thiết lập: [thiết lập](thiet-lap.md)):
 
-- **Cách A, Copilot Chat + memory (cách chính).** Thư mục KOA đã làm sạch nằm trong OneDrive (`tools/clean_core.py` giữ mọi file trong `00_COS_Core`, chỉ che chữ riêng tư tại chỗ và thêm bản `.md` cạnh mỗi file không phải Markdown; xóa file lõi phải được chủ framework duyệt kèm lý do; giữ ba thư mục gốc, `01_Active_Projects` và `02_Reference_Knowledge` để trống cho bạn tự thêm; ghi `KOA_CLEAN_MANIFEST.json` kèm SHA-256 từng file), kèm hợp đồng trả lời `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành và khung trả lời); ba memory (tên gọi và authority, cách làm việc, KOA nằm ở đâu) cho Copilot biết cách áp dụng. Memory áp dụng cho mọi phiên Copilot Chat, không cần cài app; đổi lại memory ngắn và Copilot tự quyết lúc nào dùng, nên với việc quan trọng hãy mở đầu bằng "Apply KOA".
+- **Cách A, Copilot Chat + memory (cách chính).** Thư mục KOA đã làm sạch nằm trong OneDrive (`tools/clean_core.py` giữ mọi file trong `00_COS_Core` ở định dạng chuẩn (Markdown, JSON, YAML), chỉ che chữ riêng tư tại chỗ; file khác (script, CSV, Excel, text, log, ZIP, Word) chỉ còn bản `.md` giữ nội dung, theo duyệt của chủ framework ngày 31/12/2026, và manifest ghi SHA-256 gốc của từng file đó; xóa file lõi khác phải được chủ framework duyệt kèm lý do; giữ ba thư mục gốc, `01_Active_Projects` và `02_Reference_Knowledge` để trống cho bạn tự thêm; ghi `KOA_CLEAN_MANIFEST.json` kèm SHA-256 từng file), kèm hợp đồng trả lời `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành, chế độ đầu ra, cổng chất lượng) và bốn mẫu tài liệu trong `output_templates/`; ba memory (tên gọi và authority, cách làm việc, KOA nằm ở đâu) cho Copilot biết cách áp dụng. Memory áp dụng cho mọi phiên Copilot Chat, không cần cài app; đổi lại memory ngắn và Copilot tự quyết lúc nào dùng, nên với việc quan trọng hãy mở đầu bằng "Apply KOA".
 - **Cách B, agent KOA Assistant (tùy chọn).** Declarative agent dựng từ repo KOA-M365-Agent, chạy khi được chọn hoặc @mention. Agent mang sẵn workflow `COS-WF-001`, chat router, schema và template COMPACT_V3, registry phase và gate của module (lấy từ `00_COS_Core` của gói KOA). Agent chỉ đọc, đối chiếu và soạn hồ sơ; **không thực thi thay đổi, không phê duyệt, không phát hành**. Mọi gate chỉ PASS khi có kết quả chạy thật và bằng chứng; thiếu thì `NOT_RUN`, `OPEN` hoặc `HOLD`.
 
 **Nguồn của tier T0-T3 trong mục này:** `00_COS_Core/07_Generation_Reconstruction/chat_router/CHAT_TO_WORKFLOW_ROUTER.yaml` (router `COS-CHAT-ROUTER-001`, APPROVED).
@@ -692,6 +692,7 @@ Mỗi câu trả lời có thực chất của agent kết thúc bằng ba phầ
 | UC-10 | Tạo code, IaC, dữ liệu | T3 | S03, S07-S12 | koa-stages, koa-gates | Kế hoạch, test, gate cần chạy; người hoặc CI thực thi |
 | UC-11 | Phát hành | T3 | S13-S14 | koa-change, koa-stages | Danh sách kiểm phát hành, rollback; người build và ký |
 | UC-12 | Tính SHA-256 một file | T1 | S04 | Code Interpreter | Hash, tên file, kích thước, ghi rõ tính trong cuộc trò chuyện |
+| UC-13 | Báo cáo cho cấp trên | T1-T2 | S00-S02, S05, S08, S10, S13 | koa-intake | Một trang theo mẫu báo cáo ngắn: kết luận và trạng thái, việc cần quyết, 3-5 ý chính, rủi ro, bước tiếp theo; dòng QA |
 
 ### 14.4 Prompt template
 
@@ -783,11 +784,18 @@ Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc no
 (tải file lên) Tính SHA-256 của file này và ghi tên, kích thước.
 ```
 
+**UC-13 Báo cáo sếp**
+```text
+Báo cáo sếp về <dự án hoặc chủ đề>, chế độ Báo cáo, một trang. Dùng mẫu báo cáo ngắn: trạng thái, việc cần sếp quyết
+và hạn, 3-5 ý chính, rủi ro chính, bước tiếp theo. Không dùng mã nội bộ. Nguồn: <file hoặc thư mục>.
+```
+
 ### 14.5 Lưu ý khi dùng
 - Nêu dự án, phiên bản, phạm vi và nguồn ngay trong câu hỏi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy thật (log, exit code, reviewer, hash); thiếu thì gate vẫn NOT_RUN.
 - Agent báo `BLOCKED_CONFLICT`, `HOLD` hoặc `NOT_RESOLVED` thì bước tiếp theo là quyết định của người có thẩm quyền.
-- Khung trả lời nằm trong `KOA_RESPONSE_CONTRACT.md`, cùng một nội dung cho cả hai cách: agent mang sẵn trong skill koa-intake, còn cách A đọc từ thư mục KOA theo prompt memory 3. Khung: dòng đầu ghi tier, stage, gate, baseline, trạng thái; cuối bài có Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps. Agent so ngày tháng với hôm nay và luôn có mục Security risks cho bài kiến trúc, thiết kế, migration, tích hợp.
+- Cách trả lời nằm trong `KOA_RESPONSE_CONTRACT.md`, cùng một nội dung cho cả hai cách: agent mang sẵn trong skill koa-intake, còn cách A đọc từ thư mục KOA theo prompt memory 3. Có ba chế độ đầu ra theo người đọc: **Báo cáo** (cấp trên, khách hàng; tối đa 250 chữ, kết luận trước, không mã nội bộ), **Làm việc** (mặc định; tối đa 400 chữ, tối đa 3 mục mở, một dòng trạng thái) và **Kiểm toán** (khi cần đầy đủ hoặc việc T3; khung đủ: dòng đầu tier, stage, gate, baseline, trạng thái; cuối bài Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps). Tài liệu theo bốn mẫu trong `output_templates` (báo cáo ngắn theo BLUF/Minto, hồ sơ quyết định theo ADR, ghi chú thiết kế theo ISO/IEC/IEEE 42010 và arc42, tài liệu công việc theo ISO/IEC/IEEE 15289). Agent viết theo ISO 24495-1 (mỗi ý một lần, câu ngắn), so ngày tháng với hôm nay, nêu rủi ro bảo mật cho bài kiến trúc, thiết kế, migration, tích hợp.
+- Trước khi gửi, mọi câu trả lời và tài liệu qua **cổng chất lượng đầu ra** 13 mục: chế độ và người đọc, mẫu, độ dài, kết luận trước, ngôn ngữ dễ hiểu, không mã nội bộ trong Báo cáo, không lặp, phân biệt sự thật, bản nháp và giả định, nguồn, ngày tháng, rủi ro bảo mật, tách dự án và riêng tư, trạng thái trung thực. Mục trượt thì sửa lại (tối đa hai lần, sau đó nêu mục còn trượt). Ở Báo cáo và Làm việc chỉ hiện một dòng `QA: passed 13/13`; bảng đủ chỉ ở Kiểm toán.
 - Cách A cần ba memory KOA đã lưu đủ ([thiết lập 1.3, 1.4](thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)). Memory là của từng người và admin có thể tắt; khi đó dùng cách B hoặc dán ba prompt vào đầu cuộc chat.
 - Mã gate có ba hệ: `Kxx-Gyy` (gate của module), `G00`-`G11` (gate thực thi trong tài liệu diễn giải), `COSK3-Gxx` (registry, CANDIDATE). Cùng số nhưng là gate khác nhau.
 - Không đưa dữ liệu khách hàng hay dự án vào vị trí SharePoint dùng chung cho agent nếu chưa được phép.
