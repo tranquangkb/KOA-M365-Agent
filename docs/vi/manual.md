@@ -693,6 +693,7 @@ Mỗi câu trả lời có thực chất của agent kết thúc bằng ba phầ
 | UC-11 | Phát hành | T3 | S13-S14 | koa-change, koa-stages | Danh sách kiểm phát hành, rollback; người build và ký |
 | UC-12 | Tính SHA-256 một file | T1 | S04 | Code Interpreter | Hash, tên file, kích thước, ghi rõ tính trong cuộc trò chuyện |
 | UC-13 | Báo cáo cho cấp trên | T1-T2 | S00-S02, S05, S08, S10, S13 | koa-intake | Một trang theo mẫu báo cáo ngắn: kết luận và trạng thái, việc cần quyết, 3-5 ý chính, rủi ro, bước tiếp theo; dòng QA |
+| UC-14 | Gói knowledge cho dự án đang chạy | T2 | S04-S08, S10-S13 | koa-evidence | Gói `10_KOA_Standard_Knowledge/` theo chuẩn knowledge Markdown: mục có front matter, heading cố định theo loại, liên kết theo chuỗi thay đổi, sổ nguồn kèm hash, chỉ mục, kết quả kiểm tra KC-01..KC-11 |
 
 ### 14.4 Prompt template
 
@@ -790,11 +791,19 @@ Báo cáo sếp về <dự án hoặc chủ đề>, chế độ Báo cáo, một
 và hạn, 3-5 ý chính, rủi ro chính, bước tiếp theo. Không dùng mã nội bộ. Nguồn: <file hoặc thư mục>.
 ```
 
+**UC-14 Gói knowledge cho dự án đang chạy**
+```text
+Tạo gói knowledge KOA cho <dự án> trong 01_Active_Projects/<Dự_án>/10_KOA_Standard_Knowledge, theo
+KOA_KNOWLEDGE_STANDARD.md và các mẫu của nó. Nguồn: <file hoặc thư mục>. Ghi mọi nguồn kèm hash vào sổ nguồn, để mục
+mới ở CANDIDATE, nối các mục theo chuỗi thay đổi, và liệt kê các kiểm tra gói chưa áp dụng được.
+```
+
 ### 14.5 Lưu ý khi dùng
 - Nêu dự án, phiên bản, phạm vi và nguồn ngay trong câu hỏi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy thật (log, exit code, reviewer, hash); thiếu thì gate vẫn NOT_RUN.
 - Agent báo `BLOCKED_CONFLICT`, `HOLD` hoặc `NOT_RESOLVED` thì bước tiếp theo là quyết định của người có thẩm quyền.
 - Cách trả lời nằm trong `KOA_RESPONSE_CONTRACT.md`, cùng một nội dung cho cả hai cách: agent mang sẵn trong skill koa-intake, còn cách A đọc từ thư mục KOA theo prompt memory 3. Có ba chế độ đầu ra theo người đọc: **Báo cáo** (cấp trên, khách hàng; tối đa 250 chữ, kết luận trước, không mã nội bộ), **Làm việc** (mặc định; tối đa 400 chữ, tối đa 3 mục mở, một dòng trạng thái) và **Kiểm toán** (khi cần đầy đủ hoặc việc T3; khung đủ: dòng đầu tier, stage, gate, baseline, trạng thái; cuối bài Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps). Tài liệu theo bốn mẫu trong `output_templates` (báo cáo ngắn theo BLUF/Minto, hồ sơ quyết định theo ADR, ghi chú thiết kế theo ISO/IEC/IEEE 42010 và arc42, tài liệu công việc theo ISO/IEC/IEEE 15289). Agent viết theo ISO 24495-1 (mỗi ý một lần, câu ngắn), so ngày tháng với hôm nay, nêu rủi ro bảo mật cho bài kiến trúc, thiết kế, migration, tích hợp.
+- Khi được yêu cầu tạo gói knowledge cho một dự án trong `01_Active_Projects`, KOA viết theo **chuẩn knowledge Markdown** (`KOA_KNOWLEDGE_STANDARD.md`, trong thư mục KOA tại `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/`): giữ tám phần của chuẩn project knowledge trong gói (Project Profile, Source Evidence, Knowledge, Traceability, Decisions Risks Gaps, Artifacts, Lessons Reuse, Assurance) nhưng viết bằng Markdown; mỗi mục một file có front matter (id, loại, dự án, trạng thái, phiên bản, chủ sở hữu, nguồn, liên kết); heading cố định theo loại (requirement, decision, rule, flow, API, data, component, test, evidence, glossary); liên kết `[[ID]]` theo chuỗi Decision/CR → Rule → Flow → API → Data → Source → Test → Evidence; JSON và YAML chỉ là bản máy đọc sinh từ Markdown. `tools/check_knowledge.py` kiểm gói theo 12 mục KC-01..KC-12; gói cũ giữ nguyên, gói mới viết bên cạnh.
 - Trước khi gửi, mọi câu trả lời và tài liệu qua **cổng chất lượng đầu ra** 13 mục: chế độ và người đọc, mẫu, độ dài, kết luận trước, ngôn ngữ dễ hiểu, không mã nội bộ trong Báo cáo, không lặp, phân biệt sự thật, bản nháp và giả định, nguồn, ngày tháng, rủi ro bảo mật, tách dự án và riêng tư, trạng thái trung thực. Mục trượt thì sửa lại (tối đa hai lần, sau đó nêu mục còn trượt). Ở Báo cáo và Làm việc chỉ hiện một dòng `QA: passed 13/13`; bảng đủ chỉ ở Kiểm toán.
 - Cách A cần ba memory KOA đã lưu đủ ([thiết lập 1.3, 1.4](thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)). Memory là của từng người và admin có thể tắt; khi đó dùng cách B hoặc dán ba prompt vào đầu cuộc chat.
 - Mã gate có ba hệ: `Kxx-Gyy` (gate của module), `G00`-`G11` (gate thực thi trong tài liệu diễn giải), `COSK3-Gxx` (registry, CANDIDATE). Cùng số nhưng là gate khác nhau.

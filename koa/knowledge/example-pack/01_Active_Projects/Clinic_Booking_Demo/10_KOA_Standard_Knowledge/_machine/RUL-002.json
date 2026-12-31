@@ -1,0 +1,19 @@
+{
+  "id": "RUL-002",
+  "type": "rule",
+  "title": "A hold ends after 15 minutes",
+  "project": "Clinic_Booking_Demo",
+  "status": "VERIFIED",
+  "version": "0.1.0",
+  "owner": "Clinic operations lead",
+  "updated": "2026-12-31",
+  "sources": [
+    "SRC-002"
+  ],
+  "trace_up": [
+    "DEC-001"
+  ],
+  "verified_by": [
+    "TST-001"
+  ]
+}

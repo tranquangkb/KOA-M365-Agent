@@ -1,0 +1,18 @@
+{
+  "id": "PRJ-001",
+  "type": "profile",
+  "title": "Clinic booking demo",
+  "project": "Clinic_Booking_Demo",
+  "status": "VERIFIED",
+  "version": "0.1.0",
+  "owner": "Product owner",
+  "updated": "2026-12-31",
+  "sources": [
+    "SRC-001"
+  ],
+  "lifecycle_phases": [
+    "COSK3-P04",
+    "COSK3-P05"
+  ],
+  "open_items": []
+}

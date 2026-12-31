@@ -1,0 +1,18 @@
+{
+  "id": "DEC-001",
+  "type": "decision",
+  "title": "Hold a slot for 15 minutes while the patient confirms",
+  "project": "Clinic_Booking_Demo",
+  "status": "APPROVED",
+  "version": "0.1.0",
+  "owner": "Product owner",
+  "updated": "2026-12-31",
+  "sources": [
+    "SRC-002"
+  ],
+  "trace_up": [
+    "REQ-001"
+  ],
+  "approved_by": "Product owner",
+  "approved_on": "2026-12-31"
+}

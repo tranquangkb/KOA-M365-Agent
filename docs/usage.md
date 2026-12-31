@@ -107,6 +107,7 @@ Copilot Chat (path A) and in the agent (path B).
 | UC-11 | Release checklist | T3 | koa-change, koa-stages |
 | UC-12 | SHA-256 of a file | T1 | Code Interpreter |
 | UC-13 | Report for a manager (Brief mode) | T1-T2 | koa-intake (report brief template) |
+| UC-14 | Knowledge pack for an active project | T2 | koa-evidence (knowledge standard) |
 
 UC-01 is a greeting or thanks (T0) and needs no template.
 
@@ -200,4 +201,11 @@ I need: the S13 reconciliation, the S14 checklist, rollback and the non-producti
 ```text
 Report to my manager on <project or topic>, Brief mode, one page. Use the report brief template: status, the
 decision I need and by when, 3-5 key points, top risks, next step. No internal ids. Sources: <files or folder>.
+```
+
+**UC-14 Knowledge pack for an active project**
+```text
+Create the KOA knowledge pack for <project> in 01_Active_Projects/<Project>/10_KOA_Standard_Knowledge, following
+KOA_KNOWLEDGE_STANDARD.md and its templates. Sources: <files or folder>. Register every source with its hash, keep new
+items CANDIDATE, link them along the change chain, and list the pack checks you could not apply.
 ```

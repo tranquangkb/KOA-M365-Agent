@@ -1,0 +1,13 @@
+{
+  "id": "DAT-001",
+  "type": "data",
+  "title": "Booking",
+  "project": "Clinic_Booking_Demo",
+  "status": "CANDIDATE",
+  "version": "0.1.0",
+  "owner": "Tech lead",
+  "updated": "2026-12-31",
+  "trace_up": [
+    "API-001"
+  ]
+}

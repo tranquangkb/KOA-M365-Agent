@@ -1,0 +1,13 @@
+{
+  "id": "GLO-001",
+  "type": "glossary",
+  "title": "Glossary",
+  "project": "Clinic_Booking_Demo",
+  "status": "VERIFIED",
+  "version": "0.1.0",
+  "owner": "Product owner",
+  "updated": "2026-12-31",
+  "sources": [
+    "SRC-001"
+  ]
+}

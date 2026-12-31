@@ -65,8 +65,11 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
    Công cụ cũng thêm hợp đồng trả lời KOA,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành, chế độ
    đầu ra, quy tắc viết, cổng chất lượng đầu ra, khung kiểm toán, kiểm ngày, rủi ro bảo mật), và bốn mẫu tài liệu trong
-   `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`. Prompt 3 bên dưới bảo Copilot làm theo, nên Copilot
-   Chat trả lời giống agent.
+   `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`, cùng chuẩn knowledge Markdown và các mẫu của nó trong
+   `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/` cho gói knowledge của dự án
+   ([hướng dẫn sử dụng](su-dung.md#prompt-template), UC-14). Prompt 3 bên dưới bảo Copilot làm theo, nên Copilot Chat
+   trả lời giống agent. Khi KOA viết xong một gói và bạn đã lưu, kiểm tra bằng
+   `python tools/check_knowledge.py <thư mục gói>`.
 2. Tải thư mục chứa ba thư mục gốc và manifest (công cụ in đường dẫn ở mục `manifest`) lên OneDrive (SharePoint cá
    nhân), ví dụ `Documents/KOA_core`. Copilot không đọc bên trong ZIP, nên hãy tải các file lên.
 3. Để file ZIP gốc và SHA-256 của nó cạnh thư mục; hash đó giúp Copilot nhận đúng baseline.
@@ -114,9 +117,10 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
    00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
-   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. The folder keeps only Markdown, JSON and YAML;
-   other KOA files are there as <name>.md, the copy to use. COS material, if I keep any, is at <COS_FOLDER_PATH> and
-   is never a fallback.
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. Write project knowledge packs with
+   KOA_KNOWLEDGE_STANDARD.md in 00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md. The folder
+   keeps only Markdown, JSON and YAML; other KOA files are there as <name>.md, the copy to use. COS material, if I
+   keep any, is at <COS_FOLDER_PATH> and is never a fallback.
    ```
 Microsoft không công bố giới hạn độ dài memory, nhưng Copilot có thể rút gọn hoặc gộp memory dài. Giữ mỗi prompt như
 trên hoặc ngắn hơn, gửi từng cái một, và kiểm tra mỗi memory được lưu đủ (bước 1.4).
@@ -140,8 +144,8 @@ vào câu hỏi.
 ### 1.6 Cập nhật hoặc gỡ
 
 Khi thư mục hoặc hash của gói đổi, xóa memory cũ rồi gửi lại prompt 3. Khi repo này đổi hợp đồng trả lời (xem
-CHANGELOG) hoặc các mẫu, tải `koa/contract/KOA_RESPONSE_CONTRACT.md` và `koa/templates/*.md` mới đè lên bản trong
-thư mục KOA của bạn, hoặc chạy lại `clean_core.py`. Muốn thôi dùng KOA trong Copilot Chat, xóa ba
+CHANGELOG), các mẫu hoặc chuẩn knowledge, chạy lại `clean_core.py` rồi tải bản build mới lên, hoặc tải các file đã đổi
+trong `koa/contract/`, `koa/templates/` và `koa/knowledge/` đè lên bản trong thư mục KOA của bạn. Muốn thôi dùng KOA trong Copilot Chat, xóa ba
 memory ở **Manage saved memories**. Trang của Microsoft:
 [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
 và [điều khiển memory cho admin](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).

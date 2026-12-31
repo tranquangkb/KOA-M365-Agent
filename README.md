@@ -31,6 +31,8 @@ There are two ways to run it:
 - **Short answers for the reader.** Three output modes: Brief for managers (one page, conclusion first, no internal
   ids), Working by default (at most 400 words), Audit with the full record. Documents follow four templates based on
   BLUF, ADR, ISO/IEC/IEEE 42010 and 15289, written in plain language (ISO 24495-1).
+- **Project knowledge in one standard.** When KOA builds the knowledge pack of an active project, it writes Markdown
+  items with fixed front matter and headings, linked along KOA's change chain, and a checker validates the pack.
 - **Checked before it is sent.** Every answer passes a 13-check output quality gate; you see one line, `QA: passed 13/13`.
 - **No claim without a source.** Each claim is marked VERIFIED, FROM_SOURCE, REPORTED or INFERENCE (in words in a Brief).
 - **Honest gates.** A gate is PASS only when a check really ran with evidence; otherwise NOT_RUN, OPEN or HOLD.
@@ -80,7 +82,7 @@ KOA picks a tier from its chat router, then runs only the stages that tier needs
 **Request → COMPACT_V3 packet → sources and trace → gates selected → checklist per stage → record for the person who
 decides**
 
-Ready-to-copy prompts for thirteen use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
+Ready-to-copy prompts for fourteen use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
 
 ## What's inside
 
@@ -92,8 +94,9 @@ Ready-to-copy prompts for thirteen use cases are in [docs/usage.md](docs/usage.m
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
 | KOA response contract | operating rules, output modes, writing rules, quality gate and audit frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Output templates | report brief, decision record, design note, work document; in the koa-intake skill and your KOA folder | `koa/templates/` |
+| Knowledge standard | Markdown project knowledge packs: front matter, headings by type, trace links, templates, a made-up example pack, and `tools/check_knowledge.py` | `koa/knowledge/` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 87, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 113, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 

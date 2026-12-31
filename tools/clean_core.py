@@ -26,7 +26,9 @@ approved by the framework owner (2026-12-31) and is the default: standard format
   A file whose Markdown version could not be made is kept as it is. --keep-all-formats keeps every original as well.
 - Adds the KOA response contract (koa/contract/KOA_RESPONSE_CONTRACT.md in this repo) to
   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/, and the four output document templates
-  (koa/templates/*.md) to 00_COS_Core/11_Artifact_Contracts_Templates/output_templates/. These are new files.
+  (koa/templates/*.md) to 00_COS_Core/11_Artifact_Contracts_Templates/output_templates/, and the KOA Markdown
+  knowledge standard with its templates (koa/knowledge/) to
+  00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/. These are new files.
 - Keeps the package's three root folders: 01_Active_Projects and 02_Reference_Knowledge are created empty with a
   README.md each, for your own projects and reference material. Their package content is never copied.
 - Writes KOA_CLEAN_MANIFEST.json next to the three folders: every file in the build with size, SHA-256 and whether it
@@ -52,6 +54,8 @@ CONTRACT = pathlib.Path(__file__).resolve().parent.parent / "koa" / "contract" /
 CONTRACT_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "prompt_contracts")
 TEMPLATES = CONTRACT.parent.parent / "templates"
 TEMPLATES_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "output_templates")
+KNOWLEDGE = CONTRACT.parent.parent / "knowledge"
+KNOWLEDGE_DIR = ("00_COS_Core", "09_Project_Isolation_Adapters", "project_knowledge_standard_md")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 ARCHIVES = (".xlsx", ".xlsm", ".docx", ".docm", ".pptx", ".pptm", ".zip")
 TERM_MARK, EMAIL_MARK = "[REDACTED_{}]", "[REDACTED_EMAIL]"
@@ -506,6 +510,12 @@ def main() -> int:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(tpl.read_bytes())
         templates.append(target.relative_to(out).as_posix())
+    knowledge = []
+    for src in [KNOWLEDGE / "KOA_KNOWLEDGE_STANDARD.md", *sorted((KNOWLEDGE / "templates").glob("KOA_KN_*.md"))]:
+        target = base.joinpath(*KNOWLEDGE_DIR, src.relative_to(KNOWLEDGE))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(src.read_bytes())
+        knowledge.append(target.relative_to(out).as_posix())
     for root, text in ROOTS_README.items():
         (base / root).mkdir(parents=True, exist_ok=True)
         (base / root / "README.md").write_text(text, encoding="utf-8")
@@ -534,6 +544,7 @@ def main() -> int:
     report = {**count, "terms_used": len(terms), "files_in_build": len(files),
               "response_contract": contract.relative_to(out).as_posix(),
               "output_templates": templates,
+              "knowledge_standard": knowledge,
               "manifest": (base / "KOA_CLEAN_MANIFEST.json").relative_to(out).as_posix()}
     (out / "clean_core_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))

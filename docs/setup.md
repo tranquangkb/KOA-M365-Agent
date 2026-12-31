@@ -66,8 +66,11 @@ tenant.
    The tool also adds the KOA response contract,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (operating rules, output
    modes, writing rules, the output quality gate, the audit frame, date check, security risks), and four document
-   templates in `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`. Prompt 3 below tells Copilot to follow
-   them, so Copilot Chat answers the same way as the agent.
+   templates in `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`, and the KOA Markdown knowledge
+   standard with its templates in `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/`, for
+   project knowledge packs ([usage](usage.md#prompt-templates), UC-14). Prompt 3 below tells Copilot to follow them,
+   so Copilot Chat answers the same way as the agent. After KOA writes a pack and you save it, check it with
+   `python tools/check_knowledge.py <pack folder>`.
 2. Upload the folder that holds the three root folders and the manifest (the tool prints its path as `manifest`) to
    your OneDrive (your personal SharePoint), for example `Documents/KOA_core`. Copilot does not read inside a ZIP, so
    upload the files.
@@ -117,9 +120,10 @@ confidential text in them.
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
    00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
-   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. The folder keeps only Markdown, JSON and YAML;
-   other KOA files are there as <name>.md, the copy to use. COS material, if I keep any, is at <COS_FOLDER_PATH> and
-   is never a fallback.
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. Write project knowledge packs with
+   KOA_KNOWLEDGE_STANDARD.md in 00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md. The folder
+   keeps only Markdown, JSON and YAML; other KOA files are there as <name>.md, the copy to use. COS material, if I
+   keep any, is at <COS_FOLDER_PATH> and is never a fallback.
    ```
 Microsoft does not publish a size limit for memories, but Copilot may shorten or merge long ones. Keep each prompt as
 it is or shorter, send them one at a time, and check that each was saved whole (step 1.4).
@@ -144,8 +148,9 @@ pick the mode. Copilot decides when a memory applies, so when an answer is too l
 ### 1.6 Update or remove
 
 When the folder or the package hash changes, delete the old memory and send prompt 3 again. When this repo changes
-the response contract or the templates (see CHANGELOG), upload the new `koa/contract/KOA_RESPONSE_CONTRACT.md` and
-`koa/templates/*.md` over the copies in your KOA folder, or run `clean_core.py` again. To stop using KOA in
+the response contract, the templates or the knowledge standard (see CHANGELOG), run `clean_core.py` again and upload
+the new build, or upload the changed files from `koa/contract/`, `koa/templates/` and `koa/knowledge/` over the copies
+in your KOA folder. To stop using KOA in
 Copilot Chat, delete the three memories under **Manage saved memories**. Microsoft's pages:
 [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
 and [memory controls for admins](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).

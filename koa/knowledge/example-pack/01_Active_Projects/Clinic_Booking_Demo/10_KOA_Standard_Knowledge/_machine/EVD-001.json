@@ -1,0 +1,16 @@
+{
+  "id": "EVD-001",
+  "type": "evidence",
+  "title": "Test run of the hold expiry",
+  "project": "Clinic_Booking_Demo",
+  "status": "VERIFIED",
+  "version": "0.1.0",
+  "owner": "QA lead",
+  "updated": "2026-12-31",
+  "sources": [
+    "SRC-003"
+  ],
+  "trace_up": [
+    "TST-001"
+  ]
+}

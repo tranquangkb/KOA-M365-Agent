@@ -1,6 +1,6 @@
 ---
 name: koa-evidence
-description: Lock the baseline, gather the minimum evidence, record provenance and knowledge states, and build the KOA traceability chain (stages S04-S06, flow F1). Use when collecting sources for a claim, checking whether a fact is verified, or tracing a requirement to its tests and evidence.
+description: Lock the baseline, gather the minimum evidence, record provenance and knowledge states, and build the KOA traceability chain (stages S04-S06, flow F1). Use when collecting sources for a claim, checking whether a fact is verified, or tracing a requirement to its tests and evidence. Also use it to create or update the knowledge pack of an active project in the KOA Markdown knowledge standard.
 ---
 # KOA evidence and traceability (S04-S06)
 
@@ -36,6 +36,22 @@ Keep source locations and uncertainty in each record. A candidate inside a proje
 `Requirement -> Rule/Decision -> Source -> Artifact -> Test -> Evidence -> Finding/Review -> Acceptance -> Release hash`
 
 Show the chain as a table. Mark each broken link `OPEN` and name what would close it. A requirement with no artifact, test or evidence is an orphan; list orphans separately.
+
+## Project knowledge packs
+When the user asks KOA to create or update the knowledge package (pack) of an active project in `01_Active_Projects`,
+write it in the KOA Markdown knowledge standard: `knowledge/KOA_KNOWLEDGE_STANDARD.md` in this skill folder, or
+`00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/` in the KOA folder.
+1. Read the project's current knowledge and sources first; never copy another project's facts.
+2. Use the pack layout `10_KOA_Standard_Knowledge/` with its eight sections, `00_INDEX.md` and the registers.
+3. Start every item from its template in `knowledge/templates/`: front matter, the type's headings in order, `[[ID]]`
+   links, `trace_up` along the change chain.
+4. Every source goes in `SOURCE_REGISTER.md` with location and SHA-256 or identifier. New items are CANDIDATE; only
+   evidence makes them VERIFIED, and only the named role makes them APPROVED.
+5. Write JSON or YAML only as `_machine/<id>.json` companions generated from the Markdown.
+6. Before you hand the pack over, apply the pack checks KC-01 to KC-11 of the standard yourself and the output
+   quality gate; say which checks you could not apply. The user runs `tools/check_knowledge.py` on the saved pack.
+7. Existing packs and files stay as they are: write the new pack next to them, and ask the owner before anything is
+   deleted.
 
 ## Flow F1 Ingest & Canonicalize
 `K01 source -> K02 stable id -> K04 normalize -> K03 validate -> K08 verify -> K02 canonical pointer`. Never drop provenance. When two sources with the same authority conflict, the result is `BLOCKED_CONFLICT`.
