@@ -28,6 +28,9 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
   adds it to the cleaned KOA folder (`00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/`) and memory
   prompt 3 tells Copilot Chat to follow it; `tools/check_package.py` checks it matches the `koa-intake` skill.
 
+### Removed
+- `OPEN.md`: tried in a real tenant and working.
+
 ## [0.7.0] - Unreleased
 
 First public release of KOA Assistant with KOA 0.7.0, numbered like KOA Kit. The KOA files come from the package's

@@ -21,9 +21,7 @@ Có hai cách chạy:
   stage và gate nằm cố định trong chỉ dẫn và skill. Agent chạy khi bạn chọn nó hoặc @mention nó.
 
 > [!NOTE]
-> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ. Cách A là cách KOA đang được dùng hằng ngày. Gói
-> agent (cách B) qua các kiểm tra offline theo schema của Microsoft nhưng chưa được thử trên tenant thật; xem
-> [OPEN.md](OPEN.md).
+> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ.
 
 ## Vì sao dùng KOA Assistant
 
@@ -105,7 +103,6 @@ provision lại agent hoặc tải lại các skill đã đổi (cách B). Khi K
 | Sử dụng: tier, ví dụ, prompt template cho từng use case | [docs/vi/su-dung.md](docs/vi/su-dung.md) |
 | Thiết kế: KOA nằm ở đâu, skill, mã gate, phiên bản, quan hệ với KOA Kit | [docs/vi/thiet-ke.md](docs/vi/thiet-ke.md) |
 | Hướng dẫn vận hành KOA (manual) | [docs/vi/manual.md](docs/vi/manual.md) |
-| Những gì chưa chốt hoặc chưa thử | [OPEN.md](OPEN.md) |
 | Quyền riêng tư và bảo mật | [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) |
 
 Liên quan: [KOA Kit for Claude Code](https://github.com/tranquangkb/KOA-Claude-Kit) mang lớp tri thức của KOA vào

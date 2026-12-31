@@ -22,9 +22,7 @@ There are two ways to run it:
   stage checklists and gates fixed in its instructions and skills. It runs when you pick it or @mention it.
 
 > [!NOTE]
-> KOA Assistant is a personal project, not made or endorsed by Microsoft. Path A is how KOA is used day to day. The
-> agent package (path B) passes its offline checks against Microsoft's schemas but has not yet been tried in a real
-> tenant; see [OPEN.md](OPEN.md).
+> KOA Assistant is a personal project, not made or endorsed by Microsoft.
 
 ## Why KOA Assistant
 
@@ -107,7 +105,6 @@ Details: [docs/setup.md](docs/setup.md#29-update). For path A, send prompt 3 aga
 | Use it: tiers, examples, prompt templates for each use case | [docs/usage.md](docs/usage.md) |
 | How it is built: where KOA lives, skills, gate ids, versions, relation to KOA Kit | [docs/design.md](docs/design.md) |
 | Operating manual for KOA itself (Vietnamese) | [docs/vi/manual.md](docs/vi/manual.md) |
-| What is not settled or not tested yet | [OPEN.md](OPEN.md) |
 | Privacy and security | [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) |
 
 Related: [KOA Kit for Claude Code](https://github.com/tranquangkb/KOA-Claude-Kit) carries KOA's knowledge layer into
