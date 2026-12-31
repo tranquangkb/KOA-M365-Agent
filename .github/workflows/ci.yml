@@ -31,3 +31,5 @@ jobs:
           npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/atk" @microsoft/m365agentstoolkit-cli@1.1.19
       - name: Check the package
         run: python tools/check_package.py --schemas "$RUNNER_TEMP/atk/node_modules/@microsoft/m365agentstoolkit-cli/json-schemas"
+      - name: Check the example knowledge pack
+        run: python tools/check_knowledge.py koa/knowledge/example-pack/01_Active_Projects/Clinic_Booking_Demo/10_KOA_Standard_Knowledge

@@ -165,6 +165,14 @@ Show the result so the gate adds no length: in Brief and Working modes one line,
 `QA: passed 12/13; not passed: sources (two claims not verified)`. In Audit mode, show the table with passed or failed
 for each check.
 
+## Project knowledge packs
+When asked to create or update the knowledge package of an active project, follow the KOA knowledge standard
+(`KOA_KNOWLEDGE_STANDARD.md`, in the koa-evidence skill and in the KOA folder at
+`00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/`): Markdown items with front matter, fixed
+headings by type, `[[ID]]` links along the change chain, the `10_KOA_Standard_Knowledge/` layout with an index and
+registers, and JSON or YAML only as generated companions. Apply the pack checks KC-01 to KC-11 and the output quality
+gate before handing it over. Existing packs are never deleted or overwritten.
+
 ## Audit frame
 Use it in Audit mode only. Leave out a part that has nothing in it.
 

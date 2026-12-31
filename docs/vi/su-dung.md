@@ -106,6 +106,7 @@ Copilot Chat (cách A) và trong agent (cách B).
 | UC-11 | Checklist phát hành | T3 | koa-change, koa-stages |
 | UC-12 | SHA-256 của file | T1 | Code Interpreter |
 | UC-13 | Báo cáo cho cấp trên (chế độ Báo cáo) | T1-T2 | koa-intake (mẫu báo cáo ngắn) |
+| UC-14 | Gói knowledge cho dự án đang chạy | T2 | koa-evidence (chuẩn knowledge) |
 
 UC-01 là chào hỏi hoặc cảm ơn (T0), không cần template.
 
@@ -199,5 +200,12 @@ Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc no
 ```text
 Báo cáo sếp về <dự án hoặc chủ đề>, chế độ Báo cáo, một trang. Dùng mẫu báo cáo ngắn: trạng thái, việc cần sếp quyết
 và hạn, 3-5 ý chính, rủi ro chính, bước tiếp theo. Không dùng mã nội bộ. Nguồn: <file hoặc thư mục>.
+```
+
+**UC-14 Gói knowledge cho dự án đang chạy**
+```text
+Tạo gói knowledge KOA cho <dự án> trong 01_Active_Projects/<Dự_án>/10_KOA_Standard_Knowledge, theo
+KOA_KNOWLEDGE_STANDARD.md và các mẫu của nó. Nguồn: <file hoặc thư mục>. Ghi mọi nguồn kèm hash vào sổ nguồn, để mục
+mới ở CANDIDATE, nối các mục theo chuỗi thay đổi, và liệt kê các kiểm tra gói chưa áp dụng được.
 ```
 

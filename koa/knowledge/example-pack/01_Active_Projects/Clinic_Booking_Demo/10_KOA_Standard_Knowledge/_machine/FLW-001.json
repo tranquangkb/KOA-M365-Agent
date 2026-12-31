@@ -1,0 +1,14 @@
+{
+  "id": "FLW-001",
+  "type": "flow",
+  "title": "Book a slot",
+  "project": "Clinic_Booking_Demo",
+  "status": "CANDIDATE",
+  "version": "0.1.0",
+  "owner": "Product owner",
+  "updated": "2026-12-31",
+  "trace_up": [
+    "RUL-001",
+    "RUL-002"
+  ]
+}

@@ -30,6 +30,8 @@ Có hai cách chạy:
 - **Ngắn gọn theo người đọc.** Ba chế độ đầu ra: Báo cáo cho cấp trên (một trang, kết luận trước, không mã nội bộ),
   Làm việc là mặc định (tối đa 400 chữ), Kiểm toán khi cần hồ sơ đầy đủ. Tài liệu theo bốn mẫu dựa trên BLUF, ADR,
   ISO/IEC/IEEE 42010 và 15289, viết bằng ngôn ngữ dễ hiểu (ISO 24495-1).
+- **Knowledge dự án theo một chuẩn.** Khi KOA dựng gói knowledge cho dự án đang chạy, mỗi mục là một file Markdown có
+  front matter và heading cố định, nối theo chuỗi thay đổi của KOA, và có công cụ kiểm tra gói.
 - **Kiểm trước khi gửi.** Mọi câu trả lời qua cổng chất lượng đầu ra 13 mục; bạn chỉ thấy một dòng `QA: passed 13/13`.
 - **Không khẳng định khi không có nguồn.** Mỗi khẳng định gắn nhãn VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE (nói
   bằng lời trong chế độ Báo cáo).
@@ -79,7 +81,7 @@ KOA chọn tier theo chat router, rồi chỉ chạy các stage mà tier đó c�
 
 **Yêu cầu → gói COMPACT_V3 → nguồn và truy vết → chọn gate → checklist từng stage → hồ sơ cho người quyết định**
 
-Prompt sẵn để chép cho mười ba use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
+Prompt sẵn để chép cho mười bốn use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
 
 ## Bên trong có gì
 
@@ -91,8 +93,9 @@ Prompt sẵn để chép cho mười ba use case nằm ở [docs/vi/su-dung.md](
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
 | Hợp đồng trả lời KOA | quy tắc vận hành, chế độ đầu ra, quy tắc viết, cổng chất lượng và khung kiểm toán cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Mẫu tài liệu đầu ra | báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế, tài liệu công việc; trong skill koa-intake và thư mục KOA | `koa/templates/` |
+| Chuẩn knowledge | gói knowledge dự án bằng Markdown: front matter, heading theo loại, liên kết truy vết, mẫu, gói ví dụ giả, và `tools/check_knowledge.py` | `koa/knowledge/` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 87, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 113, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 

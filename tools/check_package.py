@@ -27,6 +27,10 @@ SPEC = ROOT / "koa" / "spec" / "koa.yaml"
 
 TEMPLATE_NAMES = ("KOA_TEMPLATE_DECISION_RECORD.md", "KOA_TEMPLATE_DESIGN_NOTE.md", "KOA_TEMPLATE_REPORT_BRIEF.md",
                   "KOA_TEMPLATE_WORK_DOCUMENT.md")
+KN_TEMPLATES = tuple(f"KOA_KN_{n}.md" for n in (
+    "PROFILE", "REQUIREMENT", "DECISION", "RULE", "FLOW", "API", "DATA", "COMPONENT", "TEST", "EVIDENCE", "GLOSSARY",
+    "00_INDEX", "SOURCE_REGISTER", "RAID_REGISTER", "GAP_REGISTER", "ARTIFACT_REGISTER", "LESSONS", "GATE_RESULTS",
+    "REVIEW_REPORT", "TRACE_MATRIX"))
 LIMITS = {
     "instructions": 8000, "name": 100, "description": 1000, "starters": 12, "disclaimer": 500,
     "skills": 8, "skill_chars": 20000, "skill_files": 350, "skill_depth": 3, "package_bytes": 10 * 1024 * 1024,
@@ -135,6 +139,44 @@ def main() -> int:
         check(copy.exists() and copy.read_bytes() == f.read_bytes() and f.name in c_body and "QA:" in body,
               f"{f.name} is in koa-intake, named in the contract and ends with the QA line")
 
+    # KOA Markdown knowledge standard: one source in koa/knowledge, the same bytes in the koa-evidence skill, a template
+    # for every type and register, and a made-up example pack that passes tools/check_knowledge.py
+    sys.path.insert(0, str(ROOT / "tools"))
+    import check_knowledge as ck
+    kdir = ROOT / "koa" / "knowledge"
+    kskill = APP / "skills" / "koa-evidence" / "knowledge"
+    kfiles = [kdir / "KOA_KNOWLEDGE_STANDARD.md", *sorted((kdir / "templates").glob("KOA_KN_*.md"))]
+    check(sorted(f.name for f in kfiles[1:]) == sorted(KN_TEMPLATES),
+          f"koa/knowledge/templates holds a template for each of the {len(ck.TYPES)} types, the registers and the index")
+    check(all((kskill / f.relative_to(kdir)).exists() and (kskill / f.relative_to(kdir)).read_bytes() == f.read_bytes()
+              for f in kfiles), "the koa-evidence skill carries the same knowledge standard and templates")
+    check("KOA_KNOWLEDGE_STANDARD.md" in c_body and "## Project knowledge packs" in c_body,
+          "the response contract tells KOA to write project packs in the knowledge standard")
+    for kind, (prefix, _, heads, _, _, _) in ck.TYPES.items():
+        tpl = (kdir / "templates" / f"KOA_KN_{kind.upper()}.md").read_text(encoding="utf-8")
+        tfm, tbody = ck.front_matter(tpl)
+        if not (tfm and tfm.get("type") == kind and tfm.get("id") == f"{prefix}-001" and ck.headings(tbody) == heads):
+            check(False, f"template KOA_KN_{kind.upper()}.md has the front matter and headings of a {kind}")
+    example = kdir / "example-pack" / "01_Active_Projects" / "Clinic_Booking_Demo" / "10_KOA_Standard_Knowledge"
+    pack = ck.run(example)
+    bad = {k: v for k, v in pack.errors.items() if v and k != "KC-12"}
+    check(not bad and len(pack.items) >= 11, f"the example pack passes the knowledge checks ({len(pack.items)} items)"
+          + (f": {bad}" if bad else ""))
+    import shutil
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        broken = pathlib.Path(tmp) / "pack"
+        shutil.copytree(example, broken)
+        api = next((broken / "02_Knowledge").glob("API-001*.md"))
+        api.write_text(api.read_text(encoding="utf-8").replace("trace_up: [FLW-001]", "trace_up: [DEC-001]"), encoding="utf-8")
+        tst = next((broken / "07_Assurance").glob("TST-001*.md"))
+        tst.write_text(tst.read_text(encoding="utf-8").replace("evidence: [EVD-001]", "evidence: []"), encoding="utf-8")
+        rul = next((broken / "02_Knowledge").glob("RUL-001*.md"))
+        rul.write_text(rul.read_text(encoding="utf-8").replace("## Exceptions", "## Notes"), encoding="utf-8")
+        failed = {k for k, v in ck.run(broken).errors.items() if v}
+        check({"KC-04", "KC-06", "KC-09", "KC-10", "KC-11"} <= failed,
+              f"check_knowledge.py catches a wrong trace link, a test without evidence and a missing heading ({sorted(failed)})")
+
     # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
     # keeps only md, json and yaml by default (other formats only as their Markdown version, listed in the manifest),
     # holds back what it cannot redact until an approved deletion, keeps the three root folders and writes a manifest
@@ -194,7 +236,10 @@ def main() -> int:
                and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
                and not (base / "01_Active_Projects" / "p").exists()
                and (core / "11_Artifact_Contracts_Templates" / "prompt_contracts" / "KOA_RESPONSE_CONTRACT.md").exists()
-               and all((core / "11_Artifact_Contracts_Templates" / "output_templates" / n).exists() for n in TEMPLATE_NAMES))
+               and all((core / "11_Artifact_Contracts_Templates" / "output_templates" / n).exists() for n in TEMPLATE_NAMES)
+               and (core / "09_Project_Isolation_Adapters" / "project_knowledge_standard_md" / "KOA_KNOWLEDGE_STANDARD.md").exists()
+               and len(list((core / "09_Project_Isolation_Adapters" / "project_knowledge_standard_md" / "templates")
+                            .glob("KOA_KN_*.md"))) == len(KN_TEMPLATES))
         third = subprocess.run(cmd[:4] + [str(t / "out3")] + cmd[5:] + ["--approved-deletions", str(t / "approved.txt"),
                                                                         "--keep-all-formats"], capture_output=True, text=True)
         core3 = t / "out3" / "PKG" / "00_COS_Core"
@@ -207,7 +252,8 @@ def main() -> int:
         check(ok1, "clean_core.py redacts text, CSV and Excel, keeps md and json, keeps CSV and Excel only as Markdown "
                    "versions, and holds back a file it cannot redact (exit 2)")
         check(ok2, "clean_core.py drops a core file only with an approved deletion, keeps the three root folders, "
-                   "the contract, the output templates and a manifest listing each non-standard file with its hash")
+                   "the contract, the output templates, the knowledge standard and a manifest listing each "
+                   "non-standard file with its hash")
         check(ok3, "clean_core.py --keep-all-formats keeps the originals (a valid redacted xlsx) next to their Markdown versions")
 
     # Skills

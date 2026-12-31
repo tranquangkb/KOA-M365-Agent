@@ -6,8 +6,8 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
 
 ## [Unreleased]
 
-Shorter, standard answers, after three months of real use showed long, over-detailed output that was hard to send to
-managers.
+Shorter, standard answers and standard project knowledge, after three months of real use showed long, over-detailed
+output that was hard to send to managers.
 
 ### Added
 - Three output modes in the response contract, the agent instruction and the koa-intake skill: **Brief** for managers
@@ -24,7 +24,21 @@ managers.
   Working show one line `QA: passed n/13`, Audit shows the full table. Final QA in koa-review uses it.
 - UC-13 prompt template: report for a manager. Two new evaluation prompts (Brief and Audit).
 - `check_package.py`: checks for the new contract sections, the 13 gate checks, the templates and the standard-formats
-  build (87 checks).
+  build.
+- KOA Markdown knowledge standard for project knowledge packs (`koa/knowledge/KOA_KNOWLEDGE_STANDARD.md`), used when
+  KOA is asked to create or update the package of an active project. It is the Markdown form of the package's project
+  knowledge standard 3.0.0: the same eight sections under `10_KOA_Standard_Knowledge/`, one Markdown file per item
+  with YAML front matter (id, type, title, project, status, version, owner, updated, sources, trace links), fixed
+  headings for 11 types (profile, requirement, decision, rule, flow, api, data, component, test, evidence, glossary),
+  `[[ID]]` links and `trace_up` along the change chain, an index and registers as Markdown tables, and JSON only as
+  generated `_machine/` companions.
+- 20 templates in `koa/knowledge/templates/` and a made-up example pack (`Clinic_Booking_Demo`, no real data).
+- `tools/check_knowledge.py`: 12 pack checks (KC-01 to KC-12); `--write` rebuilds the index and trace matrix,
+  `--write-machine` the JSON companions, `--terms` looks for private terms. CI runs it on the example pack.
+- The response contract and the koa-evidence skill tell KOA to write packs in this standard and apply the pack checks
+  and the output quality gate. `clean_core.py` adds the standard and templates to
+  `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/` (new files; existing packs untouched).
+- UC-14 prompt template; memory prompt 3 points to the standard. `check_package.py`: 113 checks.
 
 ### Changed
 - The answer frame (header line and seven closing parts) is now the Audit frame, used only in Audit mode; empty parts

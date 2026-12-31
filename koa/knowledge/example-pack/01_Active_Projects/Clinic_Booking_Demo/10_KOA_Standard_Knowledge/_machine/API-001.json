@@ -1,0 +1,13 @@
+{
+  "id": "API-001",
+  "type": "api",
+  "title": "Create a booking",
+  "project": "Clinic_Booking_Demo",
+  "status": "CANDIDATE",
+  "version": "0.1.0",
+  "owner": "Tech lead",
+  "updated": "2026-12-31",
+  "trace_up": [
+    "FLW-001"
+  ]
+}

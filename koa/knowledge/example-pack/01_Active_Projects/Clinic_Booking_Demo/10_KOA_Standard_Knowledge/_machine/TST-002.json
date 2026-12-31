@@ -1,0 +1,17 @@
+{
+  "id": "TST-002",
+  "type": "test",
+  "title": "Slots beyond 30 days cannot be booked",
+  "project": "Clinic_Booking_Demo",
+  "status": "CANDIDATE",
+  "version": "0.1.0",
+  "owner": "QA lead",
+  "updated": "2026-12-31",
+  "trace_up": [
+    "RUL-001"
+  ],
+  "evidence": [],
+  "open_items": [
+    "Run in the prototype (QA lead)"
+  ]
+}
