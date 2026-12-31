@@ -34,15 +34,26 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
    python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
    ```
 
-   `my-terms.txt` là danh sách riêng của bạn, mỗi dòng một từ: tên dự án, tên khách hàng và công ty, tên máy chủ nội bộ.
-   Không đưa file này vào git. Bản build có cùng cấu trúc với gói của bạn:
+   `my-terms.txt` là danh sách riêng của bạn, mỗi dòng một từ: tên dự án, tên khách hàng và công ty, tên người, tên máy
+   chủ nội bộ. Không đưa file này vào git. Bản build có cùng cấu trúc với gói của bạn:
 
    | Thư mục hoặc file | Chứa gì |
    |---|---|
-   | `00_COS_Core/` | Phần lõi của gói, giữ nguyên thư mục và tên file; file nhắc một từ trong danh sách hoặc có địa chỉ email bị bỏ, nội dung các file còn lại giữ nguyên |
+   | `00_COS_Core/` | Mọi file lõi của gói, giữ nguyên thư mục và tên. Từ trong danh sách được thay bằng `[REDACTED_<n>]`, địa chỉ email bằng `[REDACTED_EMAIL]`, kể cả bên trong file Excel, Word và ZIP |
+   | `<file>.md` cạnh mỗi file không phải Markdown | Bản Markdown: bảng cho Excel và CSV, chữ theo heading cho Word, từng slide cho PowerPoint, tóm tắt kèm nội dung cho JSON và YAML, code cho script, danh sách nội dung cho ZIP. Đầu file ghi đường dẫn nguồn và SHA-256 |
    | `01_Active_Projects/` | Để trống, có README: tự thêm dự án của bạn nếu vị trí này được phép lưu |
    | `02_Reference_Knowledge/` | Để trống, có README: thêm tài liệu tham khảo theo cùng cách |
-   | `KOA_CLEAN_MANIFEST.json` | Mọi file trong bản build kèm kích thước và SHA-256; file bị bỏ chỉ được đếm |
+   | `KOA_CLEAN_MANIFEST.json` | Mọi file trong bản build kèm kích thước, SHA-256, có bị che chữ không, các cặp file nguồn và bản Markdown, và số đếm |
+
+   **Công cụ không tự xóa file lõi nào.** Công cụ chỉ thêm file và sửa chữ. Khi một file không che chữ an toàn được (tên
+   file có từ trong danh sách, file nhị phân như PDF hay ảnh, hoặc file hỏng), công cụ để file đó ra ngoài bản build,
+   ghi `PENDING_APPROVAL` trong `KOA_core/clean_core_actions.json` và thoát với mã 2. Bạn quyết định từng file: sửa ở
+   nguồn, hoặc duyệt xóa kèm lý do trong một file riêng (mỗi dòng `<đường dẫn><TAB><lý do>`) rồi chạy lại với
+   `--approved-deletions approved.txt`. `clean_core_actions.json` ghi tên từng file và việc đã làm; giữ file này trên máy
+   của bạn.
+
+   **Vì sao có bản Markdown:** Copilot đọc Markdown ổn định, đọc Excel và JSON kém hơn, và không đọc bên trong file ZIP.
+   Prompt memory và hợp đồng trả lời bảo Copilot đọc bản `.md` và coi file nguồn là bản gốc có thẩm quyền.
 
    Công cụ cũng thêm hợp đồng trả lời KOA,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: quy tắc vận hành và khung
@@ -91,7 +102,8 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
-   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. COS material, if I keep any, is at
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. For files that are not Markdown,
+   read the .md version next to them. COS material, if I keep any, is at
    <COS_FOLDER_PATH> and is never a fallback.
    ```
 Microsoft không công bố giới hạn độ dài memory, nhưng Copilot có thể rút gọn hoặc gộp memory dài. Giữ mỗi prompt như

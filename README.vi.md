@@ -86,7 +86,7 @@ Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md]
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
 | Hợp đồng trả lời KOA | quy tắc vận hành và khung trả lời cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 69, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 70, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 

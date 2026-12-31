@@ -35,17 +35,29 @@ tenant.
    python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
    ```
 
-   `my-terms.txt` is your own private list, one term per line: project names, customer and company names, internal
-   host names. Keep it out of git. The build has the same layout as your package:
+   `my-terms.txt` is your own private list, one term per line: project names, customer and company names, people's
+   names, internal host names. Keep it out of git. The build has the same layout as your package:
 
    | Folder or file | What it holds |
    |---|---|
-   | `00_COS_Core/` | The package's core, same folders and file names; files that name a term or hold an e-mail address are left out, and the text of the rest is unchanged |
+   | `00_COS_Core/` | Every core file of the package, same folders and names. Words from your list are replaced with `[REDACTED_<n>]` and e-mail addresses with `[REDACTED_EMAIL]`, also inside Excel, Word and ZIP files |
+   | `<file>.md` next to each non-Markdown file | A Markdown version: tables for Excel and CSV, text by heading for Word, slides for PowerPoint, a summary and the content for JSON and YAML, the code for scripts, the contents of a ZIP. It starts with the source path and SHA-256 |
    | `01_Active_Projects/` | Empty, with a README: add your own projects here if this location may hold them |
    | `02_Reference_Knowledge/` | Empty, with a README: add reference material the same way |
-   | `KOA_CLEAN_MANIFEST.json` | Every file in the build with its size and SHA-256; left-out files are only counted |
+   | `KOA_CLEAN_MANIFEST.json` | Every file in the build with size, SHA-256 and whether it was redacted, the source and Markdown pairs, and counts |
 
-   It also adds the KOA response contract,
+   **No core file is deleted by the tool.** It adds files and edits text only. When a file cannot be redacted safely
+   (a word from your list in its name, a binary such as a PDF or image, or a damaged file), the tool leaves it out of
+   this build, lists it as `PENDING_APPROVAL` in `KOA_core/clean_core_actions.json` and exits with code 2. Decide for
+   each one: fix the source, or approve its deletion with a reason in a private file (`<path><TAB><reason>` per line)
+   and run again with `--approved-deletions approved.txt`. `clean_core_actions.json` names every file and what was
+   done to it; keep it on your computer.
+
+   **Why Markdown versions:** Copilot reads Markdown reliably, reads Excel and JSON less reliably, and does not read
+   inside ZIP files. The memory prompt and the response contract tell Copilot to read the `.md` version and to treat
+   the source file as authoritative.
+
+   The tool also adds the KOA response contract,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: the operating rules and the
    answer frame (header line, closing parts, date check, security risks). Prompt 3 below tells Copilot to follow it, so
    Copilot Chat answers in the same frame as the agent.
@@ -94,7 +106,8 @@ confidential text in them.
    or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
-   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. COS material, if I keep any, is at
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. For files that are not Markdown,
+   read the .md version next to them. COS material, if I keep any, is at
    <COS_FOLDER_PATH> and is never a fallback.
    ```
 Microsoft does not publish a size limit for memories, but Copilot may shorten or merge long ones. Keep each prompt as

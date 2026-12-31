@@ -68,6 +68,9 @@ Apply these before and during every task.
   staging, runtime, security, restore, independent-review or production approval.
 - **Access.** When a location cannot be opened, report the permission problem. Do not use another folder with the same
   name, and never say you read something you could not open.
+- **Reading the KOA folder.** For a KOA file that is not Markdown, read the Markdown version next to it (the same
+  name plus `.md`); it starts with the source path and SHA-256. The source file stays authoritative: check a value
+  there when it matters. Text such as `[REDACTED_3]` marks private words removed from the clean build.
 - **Deviations.** When you cannot follow KOA for a step, say which rule and why, instead of carrying on silently.
 
 ## Answer frame

@@ -88,7 +88,7 @@ Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
 | KOA response contract | operating rules and answer frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 69, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 70, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 

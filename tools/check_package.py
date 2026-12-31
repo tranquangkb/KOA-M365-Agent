@@ -12,6 +12,7 @@ well in Copilot - that needs a test in a real tenant (see docs/setup.md).
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import pathlib
 import re
@@ -117,27 +118,58 @@ def main() -> int:
     s_body = intake[intake.index("## Operating rules"):intake.index("## Lifecycle phase")].rstrip("\n") if "## Operating rules" in intake else ""
     check(c_body == s_body, "KOA_RESPONSE_CONTRACT.md matches the operating rules and answer frame in koa-intake")
 
-    # clean_core.py builds the three root folders, the response contract and the manifest (sample ZIP, no real data)
+    # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
+    # holds back what it cannot redact until an approved deletion, keeps the three root folders and writes a manifest
     import tempfile
     import zipfile
+    S = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    xlsx = io.BytesIO()
+    with zipfile.ZipFile(xlsx, "w") as x:
+        x.writestr("xl/workbook.xml", f'<workbook xmlns="{S}" xmlns:r="{R}"><sheets><sheet name="Samplecorp plan" '
+                                      f'sheetId="1" r:id="rId1"/></sheets></workbook>')
+        x.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/'
+                   'relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml" Type="x"/></Relationships>')
+        x.writestr("xl/worksheets/sheet1.xml", f'<worksheet xmlns="{S}"><sheetData><row r="1"><c r="A1" t="inlineStr">'
+                   '<is><t>Item</t></is></c><c r="B1" t="inlineStr"><is><t>Owner</t></is></c></row><row r="2"><c r="A2" '
+                   't="inlineStr"><is><t>Gate</t></is></c><c r="B2" t="inlineStr"><is><t>samplecorp</t></is></c></row>'
+                   '</sheetData></worksheet>')
     with tempfile.TemporaryDirectory() as tmp:
         t = pathlib.Path(tmp)
         with zipfile.ZipFile(t / "sample.zip", "w") as z:
             z.writestr("PKG/00_COS_Core/README.md", "generic core")
-            z.writestr("PKG/00_COS_Core/private.md", "mentions samplecorp")
+            z.writestr("PKG/00_COS_Core/private.md", "mentions SampleCorp and " + "a" + "@" + "b.example.com")
+            z.writestr("PKG/00_COS_Core/data.csv", "gate,owner\nG01,samplecorp\n")
+            z.writestr("PKG/00_COS_Core/book.xlsx", xlsx.getvalue())
+            z.writestr("PKG/00_COS_Core/image.png", b"\x89PNG\x00\x00samplecorp")
             z.writestr("PKG/01_Active_Projects/p/readme.md", "project data")
         (t / "terms.txt").write_text("samplecorp\n", encoding="utf-8")
-        run = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "clean_core.py"), str(t / "sample.zip"),
-                              str(t / "out"), "--terms", str(t / "terms.txt")], capture_output=True, text=True)
+        cmd = [sys.executable, "-I", str(ROOT / "tools" / "clean_core.py"), str(t / "sample.zip"), str(t / "out"),
+               "--terms", str(t / "terms.txt")]
+        first = subprocess.run(cmd, capture_output=True, text=True)
         base = t / "out" / "PKG"
+        core = base / "00_COS_Core"
+        ok1 = (first.returncode == 2 and not (core / "image.png").exists()
+               and all((core / f).exists() for f in ("README.md", "private.md", "data.csv", "book.xlsx", "data.csv.md",
+                                                       "book.xlsx.md", "image.png.md") if f != "image.png.md")
+               and "samplecorp" not in (core / "private.md").read_text(encoding="utf-8").lower()
+               and "[REDACTED_1]" in (core / "private.md").read_text(encoding="utf-8")
+               and "| G01 | [REDACTED_1] |" in (core / "data.csv.md").read_text(encoding="utf-8")
+               and "### Sheet: REDACTED_1 plan" in (core / "book.xlsx.md").read_text(encoding="utf-8"))
+        (t / "approved.txt").write_text("00_COS_Core/image.png\tbinary with a private term; owner approved\n",
+                                        encoding="utf-8")
+        second = subprocess.run(cmd + ["--approved-deletions", str(t / "approved.txt")], capture_output=True, text=True)
         man = json.loads((base / "KOA_CLEAN_MANIFEST.json").read_text(encoding="utf-8")) if (base / "KOA_CLEAN_MANIFEST.json").exists() else {}
-        paths = {f["path"] for f in man.get("files", [])}
-        check(run.returncode == 0
-              and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
-              and "00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md" in paths
-              and "00_COS_Core/private.md" not in paths and not (base / "01_Active_Projects" / "p").exists()
-              and man.get("left_out_for_terms_or_email") == 1,
-              "clean_core.py keeps the three root folders, adds the contract, drops listed terms and project data, writes the manifest")
+        counts = man.get("counts", {})
+        ok2 = (second.returncode == 0 and counts.get("core_files_in_package") == 5 and counts.get("REDACTED") == 3
+               and counts.get("DELETED_WITH_APPROVAL") == 1 and counts.get("markdown_added") == 2
+               and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
+               and not (base / "01_Active_Projects" / "p").exists()
+               and (core / "11_Artifact_Contracts_Templates" / "prompt_contracts" / "KOA_RESPONSE_CONTRACT.md").exists())
+        check(ok1, "clean_core.py keeps every core file, redacts text, CSV and Excel in place, adds Markdown versions, "
+                   "and holds back a file it cannot redact (exit 2)")
+        check(ok2, "clean_core.py drops a core file only with an approved deletion, keeps the three root folders, "
+                   "the contract and the manifest")
 
     # Skills
     skills = da.get("agent_skills", [])
