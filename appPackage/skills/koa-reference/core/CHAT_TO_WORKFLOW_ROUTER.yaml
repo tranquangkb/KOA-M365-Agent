@@ -1,0 +1,154 @@
+router_id: COS-CHAT-ROUTER-001
+version: 0.7.0
+status: APPROVED
+default_language: preserve_user_language
+principles:
+  - infer only reversible defaults
+  - ask only for material missing choices
+  - never infer authorization
+  - never turn social chat into a heavy workflow
+  - emit one compact prompt packet for every task tier
+  - bind project work to one or more canonical lifecycle phases
+prompt_contract:
+  profile: COMPACT_V3
+  schema_ref: 00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json
+  template_ref: 00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/COMPACT_PROMPT_PACKET_TEMPLATE.yaml
+  required_fields:
+    - objective
+    - lifecycle_phases
+    - scope
+    - evidence
+    - workflow
+    - deliverables
+    - acceptance
+  conditional_fields:
+    - controls.authority
+    - controls.rollback
+    - controls.unknowns
+  simplification_rule: Keep only outcome-driving facts at the top level; place authority, rollback and unknowns under controls and emit them only when relevant.
+tiers:
+  - tier: T0
+    name: SOCIAL_OR_ACK
+    criteria: greeting, thanks, acknowledgement, no requested outcome
+    workflow: [S00, S01, S15]
+    artifact_required: false
+  - tier: T1
+    name: SIMPLE_TASK
+    criteria: single outcome, bounded entity, no risky mutation
+    workflow: [S00, S01, S02, S05, S08, S10, S13, S15]
+    artifact_required: false
+  - tier: T2
+    name: MULTI_STEP_ANALYSIS
+    criteria: review, compare, summarize many items, create artifact, or multi-step request
+    workflow: [S00, S01, S02, S04, S05, S06, S07, S08, S10, S11, S12, S13, S15]
+    artifact_required: only if explicitly requested
+  - tier: T3
+    name: CONTROLLED_MUTATION
+    criteria: send, delete, publish, deploy, overwrite, modify external state, or high-risk action
+    workflow: [S00, S01, S02, S03, S04, S07, S08, S09, S10, S11, S12, S13, S14, S15]
+    artifact_required: depends on request
+default_acceptance:
+  - requested outcome is complete
+  - facts are evidence-backed
+  - all selected blocking gates pass
+  - no open in-scope technical gap
+  - external constraints are explicit
+risk_terms:
+  - deploy
+  - delete
+  - send
+  - publish
+  - overwrite
+  - grant access
+  - revoke access
+  - make payment
+  - rotate secret
+  - xóa
+  - gửi
+  - triển khai
+  - xuất bản
+  - ghi đè
+  - cấp quyền
+  - thu hồi quyền
+  - thanh toán
+analysis_terms:
+  - review
+  - analyze
+  - compare
+  - summarize
+  - audit
+  - gap
+  - workflow
+  - report
+  - create
+  - build
+  - inventory
+  - capture
+  - liệt kê
+  - phân tích
+  - so sánh
+  - tóm tắt
+  - đánh giá
+  - kiểm tra
+  - rà soát
+  - tạo
+  - xây dựng
+  - sửa
+lifecycle:
+  registry_ref: 00_COS_Core/02_Canonical_Registry/b01_b05_merged/B01/core/registry/lifecycle_phase_registry.json
+  all_lifecycle_terms:
+    - end-to-end project lifecycle
+    - whole project lifecycle
+    - full project lifecycle
+    - all project phases
+    - toàn bộ vòng đời dự án
+    - xuyên suốt vòng đời dự án
+  phases:
+    - phase_id: COSK3-P00
+      name: Knowledge Foundation
+      keywords: [knowledge foundation, knowledge baseline, nền tảng tri thức, cơ sở tri thức]
+    - phase_id: COSK3-P01
+      name: Opportunity / Presales / Proposal
+      keywords: [opportunity, presales, proposal, cơ hội, tiền bán hàng, đề xuất, hồ sơ thầu]
+    - phase_id: COSK3-P02
+      name: Contract-to-Delivery
+      keywords: [contract-to-delivery, contract handoff, hợp đồng, bàn giao từ hợp đồng]
+    - phase_id: COSK3-P03
+      name: Project Governance
+      keywords: [project governance, project control, quản trị dự án, kiểm soát dự án]
+    - phase_id: COSK3-P04
+      name: Discovery
+      keywords: [discovery, khảo sát, khám phá]
+    - phase_id: COSK3-P05
+      name: Requirements
+      keywords: [requirements, requirement analysis, yêu cầu, phân tích yêu cầu]
+    - phase_id: COSK3-P06
+      name: Architecture / Design
+      keywords: [architecture, solution design, detailed design, kiến trúc, thiết kế]
+    - phase_id: COSK3-P07
+      name: Source / IaC / Data / Integration
+      keywords: [source code, implementation, iac, integration, data pipeline, mã nguồn, hiện thực, tích hợp, dữ liệu]
+    - phase_id: COSK3-P08
+      name: UT / IT / SAT / UAT
+      keywords: [unit test, integration test, system acceptance test, user acceptance test, uat, kiểm thử, nghiệm thu]
+    - phase_id: COSK3-P09
+      name: Migration / Upgrade / Modernization
+      keywords: [migration, upgrade, modernization, chuyển đổi, nâng cấp, hiện đại hóa]
+    - phase_id: COSK3-P10
+      name: Deployment / Go-Live
+      keywords: [deployment, go-live, release to production, phát hành, triển khai production]
+    - phase_id: COSK3-P11
+      name: Transition / Handover
+      keywords: [transition, handover, bàn giao, chuyển giao]
+    - phase_id: COSK3-P12
+      name: Warranty / Hypercare
+      keywords: [warranty, hypercare, bảo hành, hỗ trợ sau go-live]
+    - phase_id: COSK3-P13
+      name: Operations / Maintenance / Enhancement
+      keywords: [operations, maintenance, enhancement, vận hành, bảo trì, cải tiến]
+    - phase_id: COSK3-P14
+      name: Retirement / Decommission
+      keywords: [retirement, decommission, sunset, ngừng hệ thống, loại bỏ hệ thống]
+    - phase_id: COSK3-P15
+      name: Lessons Learned / Knowledge Reuse
+      keywords: [lessons learned, knowledge reuse, retrospective, bài học kinh nghiệm, tái sử dụng tri thức]

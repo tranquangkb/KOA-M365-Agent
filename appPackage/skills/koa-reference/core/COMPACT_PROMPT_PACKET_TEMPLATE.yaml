@@ -1,0 +1,21 @@
+profile: COMPACT_V3
+objective: <one outcome-oriented sentence>
+lifecycle_phases:
+  - <COSK3-P00..COSK3-P15 or UNSPECIFIED>
+scope: <named entities and explicit boundary>
+evidence:
+  - <minimum authoritative evidence plan>
+workflow:
+  workflow_id: COS-WF-001
+  tier: <T0|T1|T2|T3>
+  selected_stages: [<S00..S15>]
+  phase_basis: <explicit_full_lifecycle|keyword_match|not_explicit>
+deliverables:
+  - <requested answer or artifact>
+acceptance:
+  - <observable completion criterion>
+# Add controls only when relevant.
+controls:
+  authority: <required for controlled mutation>
+  rollback: <required for reversible mutation>
+  unknowns: []

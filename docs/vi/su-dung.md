@@ -1,0 +1,168 @@
+# Dùng KOA Assistant
+
+Về [README](../../README.vi.md). [English](../usage.md)
+
+## Một lượt hỏi diễn ra thế nào
+
+1. Bạn hỏi bằng lời thường, tiếng Việt hoặc tiếng Anh.
+2. Agent chọn **tier** và các stage KOA mà tier đó cần:
+
+   | Tier | Dùng cho | Stage |
+   |---|---|---|
+   | T0 | Chào hỏi, cảm ơn | S00, S01, S15 (trả lời ngắn) |
+   | T1 | Một câu hỏi hay việc gọn | S00, S01, S02, S05, S08, S10, S13, S15 |
+   | T2 | Phân tích, so sánh, review, tạo artifact | S00-S02, S04-S08, S10-S13, S15 |
+   | T3 | Mọi việc gửi, xóa, xuất bản, triển khai, ghi đè hay đổi quyền | S00-S04, S07-S15 |
+
+3. Agent viết **gói COMPACT_V3** (mục tiêu, phase, phạm vi, bằng chứng, cách làm, sản phẩm, điều kiện nghiệm thu) và
+   chỉ hỏi lại khi một lựa chọn còn thiếu làm đổi kết quả.
+4. Agent đọc các nguồn được phép đọc, và gắn nhãn mỗi khẳng định: VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE.
+5. Agent báo trạng thái gate trung thực: chỉ PASS khi kiểm tra đã chạy và có bằng chứng; còn lại là NOT_RUN, OPEN hoặc HOLD.
+6. Agent kết thúc bằng **Evidence**, **Open** và **Next decision** (kèm ai quyết định).
+
+Agent chuẩn bị, con người quyết định. Agent không phê duyệt, phát hành hay sửa file. Với việc T3, agent soạn danh sách
+thay đổi và kế hoạch; người có thẩm quyền hoặc runner thực hiện.
+
+## Ví dụ
+
+**T1, kiểm nhanh**
+> Gate nào gắn với S07, và cần gì để đạt?
+
+Kết quả mong đợi: K06-G02, "All rule and normative references resolve", bằng chứng là policy của module và rule
+reference matrix; trạng thái NOT_RUN nếu bạn chưa đưa kết quả chạy.
+
+**T2, đánh giá**
+> Đánh giá tác động của việc đổi API contract sang v2 lên yêu cầu và kiểm thử. Nguồn ở thư viện dự án.
+
+Kết quả mong đợi: gói COMPACT_V3 (phase COSK3-P05, P06, P08; tier T2), bảng truy vết yêu cầu -> artifact -> kiểm thử
+-> bằng chứng với chỗ thiếu ghi OPEN, các gate chọn ở S07, và quyết định tiếp theo kèm người quyết.
+
+**Kiểm một stage**
+> Kiểm S10 cho bản build này: đây là log kiểm thử.
+
+Kết quả mong đợi: checklist S10 trong skill koa-stages, mỗi dòng PASS, FAIL, NOT_RUN hoặc N/A kèm bằng chứng.
+
+**T3, thay đổi**
+> Xóa thư mục release cũ và xuất bản gói mới.
+
+Kết quả mong đợi: tier T3, câu hỏi thẩm quyền ở S03, các bước và rollback dự kiến, và ghi chú rằng người có thẩm quyền
+thực hiện. Agent không xóa hay xuất bản gì.
+
+**Tính hash một file**
+> (tải file lên) SHA-256 của file này là gì?
+
+Kết quả mong đợi: hash tính bằng Code Interpreter, kèm tên và kích thước file, ghi rõ là tính trong cuộc trò chuyện này.
+
+## Thói quen tốt
+
+- Nêu dự án, phiên bản và phạm vi; agent sẽ ít phải hỏi lại.
+- Đưa kết quả chạy (log, exit code, reviewer, hash): thiếu chúng thì gate vẫn là NOT_RUN.
+- Khi agent báo BLOCKED_CONFLICT hoặc HOLD, bước tiếp theo là quyết định của con người, không phải một câu hỏi khác.
+
+## Prompt template
+
+Chép template, thay phần trong `< >`, bỏ dòng không cần. Agent trả lời theo ngôn ngữ của câu hỏi. Bản tiếng Anh ở
+[docs/usage.md](../usage.md); cùng bộ template nằm ở mục 15 của KOA Operating Manual v1.5.
+
+| Mã | Use case | Tier | Skill |
+|---|---|---|---|
+| UC-02 | Hỏi nhanh về ID KOA, gate, stage | T1 | koa-reference |
+| UC-03 | Tìm file canonical | T1 | koa-resolve |
+| UC-04 | Lập gói COMPACT_V3 | T1-T2 | koa-intake |
+| UC-05 | Phân tích, đánh giá tác động | T2 | koa-intake, koa-evidence, koa-gates |
+| UC-06 | Truy vết yêu cầu | T2 | koa-evidence |
+| UC-07 | Kiểm một stage | T1-T2 | koa-stages |
+| UC-08 | Chuẩn bị review độc lập | T2 | koa-review |
+| UC-09 | Change request | T2-T3 | koa-change |
+| UC-10 | Lập kế hoạch code, IaC | T3 | koa-stages, koa-gates |
+| UC-11 | Checklist phát hành | T3 | koa-change, koa-stages |
+| UC-12 | SHA-256 của file | T1 | Code Interpreter |
+
+UC-01 là chào hỏi hoặc cảm ơn (T0), không cần template.
+
+**UC-02 Hỏi nhanh**
+```text
+<ID hoặc tên: ví dụ S07, K06-G02, COSK3-G08> là gì trong KOA? Nêu nguồn và gate liên quan.
+```
+
+**UC-03 Tìm file canonical**
+```text
+Tìm bản canonical cho:
+- project_id: <...>
+- loại artifact: <...>
+- ngôn ngữ: <vi|en>
+- phạm vi: <...>
+- thời điểm hiệu lực: <YYYY-MM-DD>
+- phiên bản yêu cầu: <...>
+- định làm gì với nó: <đọc | trích dẫn | thay đổi>
+Trả về nhãn resolve, đường dẫn, phiên bản, hash và mức xác minh.
+```
+
+**UC-04 Lập gói COMPACT_V3**
+```text
+Chuyển yêu cầu sau thành gói COMPACT_V3 đúng schema, chọn tier và phase, nêu quyết định thẩm quyền:
+<mô tả yêu cầu>
+Phạm vi: <bao gồm / loại trừ>
+Nguồn đã có: <danh sách>
+Sản phẩm cần giao: <danh sách>
+Điều kiện nghiệm thu: <danh sách>
+```
+
+**UC-05 Phân tích, đánh giá tác động**
+```text
+Đánh giá tác động của <thay đổi> lên <phạm vi>.
+Dự án: <...>, phiên bản: <...>, phase: <COSK3-Pxx hoặc để agent chọn>.
+Nguồn: <thư viện / file>.
+Cần: gói COMPACT_V3, bảng truy vết, gate áp dụng ở S07 kèm trạng thái, danh sách OPEN và quyết định tiếp theo.
+Không đề xuất thay đổi production.
+```
+
+**UC-06 Truy vết yêu cầu**
+```text
+Truy vết yêu cầu <ID hoặc nội dung> tới rule, nguồn, artifact, kiểm thử và bằng chứng.
+Nguồn: <...>. Ghi rõ link nào đứt (OPEN) và yêu cầu nào không có kiểm thử.
+```
+
+**UC-07 Kiểm một stage**
+```text
+Kiểm stage <Sxx> cho <đối tượng> theo checklist KOA.
+Đầu vào: <file, log, kết quả chạy>.
+Hash đối tượng: <sha256 hoặc "chưa có">.
+Trả checklist từng dòng: mã, tiêu chí, bằng chứng, trạng thái.
+```
+
+**UC-08 Chuẩn bị review độc lập**
+```text
+Chuẩn bị gói review độc lập cho <artifact>, hash <sha256>.
+Người tạo: <vai trò>. Reviewer dự kiến: <vai trò>.
+Log đã có: <danh sách>.
+Cần: danh sách kiểm, sổ findings, tuyên bố độc lập, phần còn thiếu.
+```
+
+**UC-09 Change request**
+```text
+Soạn change request KOA cho: <thay đổi>.
+Baseline: <phiên bản và hash>. Owner: <vai trò>.
+Cần: artifact bị ảnh hưởng, chuỗi decision → rule → flow → test → evidence, bằng chứng bị STALE, gate chạy lại, reviewer, rollback.
+```
+
+**UC-10 Tạo code / IaC**
+```text
+Lập kế hoạch KOA (tier T3) để tạo <code / IaC / pipeline> cho <mục tiêu>.
+Kiến trúc và quyết định đã có: <...>. Môi trường: <...>.
+Cần: thẩm quyền ở S03, gate chọn ở S07, kế hoạch và test (positive, negative, rollback) ở S08, danh sách thay đổi cho S09.
+Không thực thi.
+```
+
+**UC-11 Phát hành**
+```text
+Chuẩn bị checklist phát hành KOA cho <gói>, phiên bản <...>, hash ứng viên <sha256>.
+Báo cáo đã có: <verify_package, run_gates, review, nghiệm thu>.
+Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc non-production.
+```
+
+**UC-12 Tính hash**
+```text
+(tải file lên) Tính SHA-256 của file này và ghi tên, kích thước.
+```
+

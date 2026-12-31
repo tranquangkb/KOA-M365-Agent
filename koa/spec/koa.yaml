@@ -1,0 +1,1055 @@
+# KOA (Knowledge Orchestration & Assurance Framework) - machine-readable method spec, built from the KOA package.
+#
+# Single source for this repo: tools/build_reference.py turns it into the koa-reference skill, and
+# tools/check_package.py checks that every KOA id used by the agent is defined here.
+#
+# Provenance (checked 2026-12-31):
+# - workflow, stages, phases, tiers, modules, module gates and controls, registries: read from the KOA package
+#   (00_COS_Core). All 953 files of 00_COS_Core in the copy read match the SHA-256 values in the package's own
+#   PACKAGE_MANIFEST. The router, workflow and packet schema carry version 0.7.0 instead of the package
+#   label; see core-files.json. Fields marked source: package.
+# - operating principles, execution gates G00-G11, gate systems, flows and roles: from KOA's explanatory documents
+#   and the operating manual (CANDIDATE). Fields marked source: explanatory.
+# Only the generic method is here. Project packs, project data and organisation-specific material are excluded.
+koa:
+  name: Knowledge Orchestration & Assurance Framework
+  acronym: KOA
+  version: 0.7.0
+  aliases:
+  - COS
+  - KORA
+  compatibility_ids:
+  - 00_COS_Core
+  - COSK3-*
+  - 10_COS_v3_Standard_Knowledge
+  package:
+    roots:
+    - 00_COS_Core
+    - 01_Active_Projects
+    - 02_Reference_Knowledge
+    core_files_checked: 953
+    core_files_matching_package_manifest: 953
+  verified_against_package: core only
+  sources:
+  - 'KOA package, 00_COS_Core (source: package)'
+  - KOA Operating Manual (CANDIDATE)
+  - KOA explanatory documents (DOCUMENTATION DRAFT)
+  compatibility:
+    workflow_id: COS-WF-001
+    canonical_id_namespace: COSK3
+    physical_root: 00_COS_Core
+    note: KORA is a short-lived trial name, not a baseline or an authority.
+roots:
+  00_COS_Core: 'Control plane: governance, registry, schema, workflow, review, release. Not the place for project results.'
+  01_Active_Projects: 'Project workspace: scope, lifecycle, sources, decisions, artifacts, tests and evidence per project.'
+  02_Reference_Knowledge: 'Reusable knowledge: sources, patterns, lessons with provenance and applicability.'
+workflow:
+  workflow_id: COS-WF-001
+  name: KOA end-to-end evidence-driven operating workflow
+  version: 0.7.0
+  status: APPROVED
+  applies_to:
+  - simple chat normalized into a task
+  - analysis
+  - artifact creation
+  - controlled mutation
+  - gap remediation
+  - release
+  - full project lifecycle COSK3-P00 through COSK3-P15
+  entry:
+    required:
+    - raw user message
+    - available context
+    - authority context
+    defaults:
+    - preserve user language
+    - least-privilege execution
+    - no invented facts
+    clarify_only_when: a missing choice materially changes outcome and cannot be resolved read-only
+  global_stop_conditions:
+  - unresolved blocking authority
+  - unsafe or unauthorized mutation
+  - baseline hash mismatch
+  - missing required evidence
+  - failed blocking gate
+  - iteration limit exceeded
+  iteration:
+    max_iterations: 10
+    continue_when:
+    - open in-scope technical gap > 0
+    - affected gate FAIL
+    - reference unresolved
+    - acceptance criterion unmet
+    stop_when:
+    - open in-scope technical gap = 0
+    - all affected gates PASS
+    - all requested deliverables present
+    external_constraint_rule: Record as OUT_OF_SCOPE_EXTERNAL_CONSTRAINT; never claim it is resolved.
+  source: package
+principles:
+- id: authority_before_action
+  name: Authority before action
+  rule: Establish authority, scope, baseline and canonical sources before acting.
+- id: provenance_before_claim
+  name: Provenance before claim
+  rule: A meaningful claim traces to a source, a version and evidence.
+- id: canonical_uniqueness
+  name: Canonical uniqueness
+  rule: One active canonical artifact per type, language and scope; never pick by newest file name.
+- id: project_isolation
+  name: Project isolation
+  rule: Project results do not become framework-wide rules by themselves.
+- id: evidence_driven_completion
+  name: Evidence-driven completion
+  rule: Generated is not tested is not reviewed is not accepted is not released.
+- id: copy_on_write
+  name: Copy-on-write changes
+  rule: Never overwrite the baseline; a new hash makes related tests and reviews stale.
+- id: fail_closed
+  name: Fail closed
+  rule: Missing source, reviewer, authority or test shows as OPEN, BLOCKED or NOT_RUN, never as PASS.
+principles_source: explanatory; the module controls (module_controls below) enforce the same ideas
+constitutional_principles:
+- id: COSK3-P01
+  name: Knowledge First / Baseline First
+- id: COSK3-P02
+  name: Core–Project Separation
+- id: COSK3-P03
+  name: Authority-ranked
+- id: COSK3-P04
+  name: No Inference
+- id: COSK3-P05
+  name: Additive / Copy-on-write
+- id: COSK3-P06
+  name: State Preservation
+- id: COSK3-P07
+  name: Traceability First
+- id: COSK3-P08
+  name: Vertical Slice
+- id: COSK3-P09
+  name: Selective Remediation
+- id: COSK3-P10
+  name: Evidence-gated Lifecycle
+- id: COSK3-P11
+  name: Layered Verification
+- id: COSK3-P12
+  name: Independent Review
+- id: COSK3-P13
+  name: Logical-before-physical
+- id: COSK3-P14
+  name: Stable Reference & Reproducibility
+- id: COSK3-P15
+  name: Applicability before Promotion
+- id: COSK3-P16
+  name: Honest Retrieval State
+- id: COSK3-P17
+  name: Governed AI Freedom
+- id: COSK3-P18
+  name: Provable Output
+constitutional_principles_note: 'source: package registry B03 (CANDIDATE). These COSK3-P01..P18 ids are principle ids and are not the
+  lifecycle phases COSK3-P00..P15; always write them with their registry name.'
+modules:
+- id: K00
+  name: Governance & Authority
+  folder: 00_Governance_Authority
+  purpose: authority, scope, decision rights and protected-state changes
+  inputs: approved authority records
+  outputs: governance decisions and auditable mutation decisions
+- id: K01
+  name: Source Intake & Provenance
+  folder: 01_Source_Provenance
+  purpose: source identity, evidence quality, lineage and trust ranking
+  inputs: source inventory and acquisition evidence
+  outputs: hash-bound provenance records and source confidence
+- id: K02
+  name: Canonical Registry & Metadata
+  folder: 02_Canonical_Registry
+  purpose: stable identifiers, canonical pointers, metadata and reference integrity
+  inputs: validated records and source lineage
+  outputs: versioned canonical registries and reference matrices
+- id: K03
+  name: Knowledge Model & Lifecycle
+  folder: 03_Knowledge_Model_Lifecycle
+  purpose: knowledge states, temporal validity, promotion and supersession
+  inputs: canonical records and lifecycle requests
+  outputs: state transitions, supersession and rollback pointers
+- id: K04
+  name: Scan-to-Knowledge
+  folder: 04_Scan_to_Knowledge
+  purpose: complete intake, extraction, reconciliation and bounded findings
+  inputs: locked source baseline and scan contract
+  outputs: knowledge graph, coverage, conflicts and evidence-backed findings
+  policy_name: Scan to Knowledge
+- id: K05
+  name: Graph, Vector & Retrieval
+  folder: 05_Graph_Retrieval
+  purpose: retrieval routing, graph traversal, filtering and context assembly
+  inputs: question/task packet and canonical indexes
+  outputs: ranked evidence set with provenance and uncertainty
+  policy_name: Graph, Retrieval & Context
+- id: K06
+  name: Decisions, Rules, Gates & Exceptions
+  folder: 06_Decisions_Rules_Gates
+  purpose: decisions, enforceable rules, gates, exceptions and closure semantics
+  inputs: requirements, evidence and authority context
+  outputs: decision records, gate results and residual-gap disposition
+  policy_name: Decisions, Rules & Gates
+- id: K07
+  name: Generation & Reconstruction
+  folder: 07_Generation_Reconstruction
+  purpose: evidence-bounded generation and reconstruction
+  inputs: canonical knowledge, target contract and approved adapters
+  outputs: generated artifacts, traceability, tests and rollback plan
+- id: K08
+  name: Review & Assurance
+  folder: 08_Review_Assurance
+  purpose: independent review, conformance, gap detection and remediation
+  inputs: frozen review subject and acceptance criteria
+  outputs: findings, remediation evidence and assurance decision
+- id: K09
+  name: Project Isolation & Adapters
+  folder: 09_Project_Isolation_Adapters
+  purpose: separation of Core, project data and language/platform adapters
+  inputs: project profile and adapter contracts
+  outputs: isolated project package and adapter bindings
+- id: K10
+  name: Reference Knowledge & Lessons
+  folder: 10_Reference_Lessons
+  purpose: trusted references, lessons learned and reusable rule knowledge
+  inputs: approved evidence and post-action learning
+  outputs: stable references, lessons and reuse guidance
+  policy_name: Reference, Lessons & Reuse
+- id: K11
+  name: Artifact Contracts & Templates
+  folder: 11_Artifact_Contracts_Templates
+  purpose: schemas, contracts, templates and output validation
+  inputs: artifact requirement and semantic contract
+  outputs: validated schemas, templates and contract evidence
+- id: K12
+  name: Security, Access & Privacy
+  folder: 12_Security_Access_Privacy
+  purpose: least privilege, privacy, secret handling and sandbox controls
+  inputs: data classification, identity and requested action
+  outputs: permission decision, protected execution and audit evidence
+- id: K13
+  name: Release, Migration & Rollback
+  folder: 13_Release_Migration_Rollback
+  purpose: deterministic release, migration, integrity, rollback and publication
+  inputs: accepted frozen package subject
+  outputs: manifest, checksums, package, sidecar and rollback evidence
+- id: K14
+  name: Operations, Observability & Metrics
+  folder: 14_Operations_Observability
+  purpose: telemetry, health, evidence retention and continuous improvement
+  inputs: workflow events and operational contracts
+  outputs: metrics, alerts, runbooks and improvement triggers
+modules_note: 'source: package. name = module_manifest.json; policy_name = the different name in policy.yaml, where they differ.'
+module_order:
+  canonical:
+  - K00
+  - K01
+  - K02
+  - K03
+  - K04
+  - K05
+  - K06
+  - K07
+  - K08
+  - K09
+  - K10
+  - K11
+  - K12
+  - K13
+  - K14
+  build:
+  - K00
+  - K01
+  - K02
+  - K03
+  - K04
+  - K05
+  - K06
+  - K07
+  - K08
+  - K09
+  - K10
+  - K11
+  - K12
+  - K14
+  - K13
+  build_note: K13 owns the release index, checksums and verification evidence, so it is finalized after K14.
+  finalization:
+  - module_manifests
+  - release_notes
+  - global_manifest
+  - checksums
+  - verification_report
+  - deterministic_zip
+  - zip_sha256_sidecar
+  - post_zip_verification_and_gates
+module_gates:
+  source: package (gates.csv of all 15 modules read)
+  pattern:
+    G01: Scope, authority and input contract resolve
+    G02: All rule and normative references resolve
+    G03: Outputs and negative/failure semantics are evidenced
+    G04: Affected checks and independent gap audit pass
+  note: Every module K00-K14 has the same four gates Kxx-G01..G04, all blocking. Their status column in the registry says PASS; that
+    is a registry value, not a run in your environment.
+module_controls:
+  source: package (policy.yaml of all 15 modules)
+  pattern:
+  - id: R01
+    rule: Execute the module only within declared authority and scope
+    severity: BLOCKER
+    failure_state: BLOCKED
+  - id: R02
+    rule: Resolve every normative input by exact package-root-relative path and verify integrity before use
+    severity: BLOCKER
+    failure_state: BLOCKED
+  - id: R03
+    rule: Do not invent missing facts, decisions, approvals, behavior or production evidence
+    severity: BLOCKER
+    failure_state: BLOCKED
+  - id: R04
+    rule: Emit outputs only when their contract, evidence and failure semantics have been validated
+    severity: MAJOR
+    failure_state: OPEN
+  - id: R05
+    rule: Any affected change is copy-on-write, auditable, reversible and followed by targeted revalidation
+    severity: BLOCKER
+    failure_state: BLOCKED
+  - id: R06
+    rule: Use the canonical KOA operating workflow and record stage, inputs, outputs, gate result and residual constraints
+    severity: MAJOR
+    failure_state: OPEN
+  exception_policy:
+    silent_waiver: false
+    required:
+    - owner
+    - rationale
+    - expiry_or_review_date
+    - compensating_control
+    - approval_evidence
+  production_claim: NOT_AUTHORIZED_BY_MODULE_CONFORMANCE_ALONE
+phases:
+- id: COSK3-P00
+  name: Knowledge Foundation
+  owner_role_id: COSK3-ROLE-001
+  minimal_artifact_ids:
+  - ART-001
+  - ART-002
+  - ART-003
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P01
+  name: Opportunity / Presales / Proposal
+  owner_role_id: COSK3-ROLE-011
+  minimal_artifact_ids:
+  - ART-101
+  - ART-102
+  - ART-103
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P02
+  name: Contract-to-Delivery
+  owner_role_id: COSK3-ROLE-012
+  minimal_artifact_ids:
+  - ART-201
+  - ART-202
+  - ART-203
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P03
+  name: Project Governance
+  owner_role_id: COSK3-ROLE-013
+  minimal_artifact_ids:
+  - ART-301
+  - ART-302
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P04
+  name: Discovery
+  owner_role_id: COSK3-ROLE-014
+  minimal_artifact_ids:
+  - ART-401
+  - ART-402
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P05
+  name: Requirements
+  owner_role_id: COSK3-ROLE-015
+  minimal_artifact_ids:
+  - ART-501
+  - ART-502
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P06
+  name: Architecture / Design
+  owner_role_id: COSK3-ROLE-016
+  minimal_artifact_ids:
+  - ART-601
+  - ART-602
+  - ART-603
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P07
+  name: Source / IaC / Data / Integration
+  owner_role_id: COSK3-ROLE-017
+  minimal_artifact_ids:
+  - ART-701
+  - ART-702
+  - ART-703
+  - ART-704
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P08
+  name: UT / IT / SAT / UAT
+  owner_role_id: COSK3-ROLE-018
+  minimal_artifact_ids:
+  - ART-801
+  - ART-802
+  - ART-803
+  - ART-804
+  - ART-805
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P09
+  name: Migration / Upgrade / Modernization
+  owner_role_id: COSK3-ROLE-019
+  minimal_artifact_ids:
+  - ART-901
+  - ART-902
+  - ART-903
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P10
+  name: Deployment / Go-Live
+  owner_role_id: COSK3-ROLE-020
+  minimal_artifact_ids:
+  - ART-1001
+  - ART-1002
+  - ART-1003
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P11
+  name: Transition / Handover
+  owner_role_id: COSK3-ROLE-021
+  minimal_artifact_ids:
+  - ART-1101
+  - ART-1102
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P12
+  name: Warranty / Hypercare
+  owner_role_id: COSK3-ROLE-022
+  minimal_artifact_ids:
+  - ART-1201
+  - ART-1202
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P13
+  name: Operations / Maintenance / Enhancement
+  owner_role_id: COSK3-ROLE-023
+  minimal_artifact_ids:
+  - ART-1301
+  - ART-1302
+  - ART-1303
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P14
+  name: Retirement / Decommission
+  owner_role_id: COSK3-ROLE-024
+  minimal_artifact_ids:
+  - ART-1401
+  - ART-1402
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+- id: COSK3-P15
+  name: Lessons Learned / Knowledge Reuse
+  owner_role_id: COSK3-ROLE-025
+  minimal_artifact_ids:
+  - ART-1501
+  - ART-1502
+  - ART-1503
+  coverage_status: COVERED_SINGLE_OWNER
+  runtime_status: NOT_CHECKED
+phase_rules:
+  selection_rule: Bind project work to every explicit phase; use all P00-P15 for full-lifecycle requests; use UNSPECIFIED only when
+    no phase is expressed.
+  execution_rule: Apply S00-S15 within each selected phase and preserve phase owner, minimum artifacts, gate evidence and external runtime
+    constraints.
+  source: package
+stages:
+- id: S00
+  name: Capture request
+  inputs:
+  - raw message
+  actions:
+  - extract objective, named entities, requested deliverables and explicit constraints
+  - record user language and direct identifiers
+  - reject empty or contradictory request envelopes
+  outputs:
+  - request envelope
+  gate: K00-G01
+  on_fail: Fail closed on missing authority for side effects
+- id: S01
+  name: Normalize simple chat
+  inputs:
+  - request envelope
+  actions:
+  - produce the COMPACT_V3 prompt packet
+  - retain only outcome-driving fields at top level
+  - emit authority, rollback and unknowns only when relevant
+  outputs:
+  - standard prompt packet
+  gate: K07-G01
+  on_fail: Ask one question only if material ambiguity remains
+- id: S02
+  name: Classify intent, risk and scope
+  inputs:
+  - prompt packet
+  actions:
+  - classify task tier T0-T3
+  - bind explicit project lifecycle phase(s) P00-P15
+  - classify mutation risk without substring false positives
+  outputs:
+  - routing decision
+  gate: K12-G01
+  on_fail: Escalate risk; never downgrade by wording
+- id: S03
+  name: Resolve authority and permissions
+  inputs:
+  - routing decision
+  actions:
+  - resolve authority boundary and applicable confirmation control
+  - separate read-only analysis from external mutation
+  - block unauthorized side effects
+  outputs:
+  - authority decision
+  gate: K00-G01
+  on_fail: Read-only may continue; mutation blocks without authority
+- id: S04
+  name: Lock baseline and inventory
+  inputs:
+  - authorized request
+  actions:
+  - inventory the exact baseline
+  - validate archive safety and detached hash when present
+  - freeze package-root-relative scope
+  outputs:
+  - hash-bound baseline
+  gate: K01-G01
+  on_fail: Stop on unsafe archive or hash mismatch
+- id: S05
+  name: Retrieve minimum evidence
+  inputs:
+  - baseline and query plan
+  actions:
+  - retrieve the minimum authoritative evidence
+  - open referenced content before reliance
+  - record missing, conflicting and inaccessible evidence
+  outputs:
+  - evidence set
+  gate: K05-G01
+  on_fail: Label missing/contradictory evidence
+- id: S06
+  name: Build knowledge and traceability
+  inputs:
+  - evidence set
+  actions:
+  - construct canonical task knowledge
+  - bind claims to provenance and lifecycle phase
+  - preserve uncertainty and temporal validity
+  outputs:
+  - canonical task knowledge
+  gate: K04-G03
+  on_fail: Preserve source locations, conflicts and uncertainty
+- id: S07
+  name: Select rules and workflow branch
+  inputs:
+  - canonical task knowledge
+  actions:
+  - resolve applicable rules through the canonical rule matrix
+  - select blocking gates and failure semantics
+  - record exclusions and external constraints
+  outputs:
+  - applicable rule/gate set
+  gate: K06-G02
+  on_fail: Every selected rule resolves through the rule matrix
+- id: S08
+  name: Plan deterministic execution
+  inputs:
+  - rule/gate set
+  actions:
+  - define ordered execution steps and bounded outputs
+  - define positive, negative and rollback tests
+  - set observable acceptance criteria before execution
+  outputs:
+  - execution plan
+  gate: K07-G01
+  on_fail: Define outputs, acceptance, rollback and test plan first
+- id: S09
+  name: Execute within bounded scope
+  inputs:
+  - approved plan
+  actions:
+  - execute only approved bounded operations
+  - log each mutation and exact target
+  - preserve unrelated content and three-root topology
+  outputs:
+  - candidate outputs
+  gate: K12-G03
+  on_fail: No silent side effect; log each mutation
+- id: S10
+  name: Validate positive and negative paths
+  inputs:
+  - candidate outputs
+  actions:
+  - run positive, negative, schema, integrity and regression checks
+  - open a technical gap for every blocking failure
+  - retain raw evidence and exit codes
+  outputs:
+  - validation evidence
+  gate: K08-G03
+  on_fail: Any blocking failure opens a gap
+- id: S11
+  name: Independent self-review
+  inputs:
+  - validation evidence
+  actions:
+  - freeze the review subject
+  - run role-separated technical review against exact bytes
+  - write a findings ledger without reusing unsupported executor claims
+  outputs:
+  - findings ledger
+  gate: K08-G04
+  on_fail: Reviewer logic must not reuse unsupported executor claims
+- id: S12
+  name: Remediate iteratively
+  inputs:
+  - findings ledger
+  actions:
+  - sort gaps by severity, dependency and blast radius
+  - apply the smallest deterministic fix
+  - rebuild controls and rerun audit, verifier and all affected gates
+  outputs:
+  - remediated candidate
+  gate: K08-G04
+  on_fail: Repeat affected stages; max 10; no waiver by repetition
+- id: S13
+  name: Reconcile requested vs actual outputs
+  inputs:
+  - remediated candidate
+  actions:
+  - reconcile requested and actual deliverables
+  - verify counts, paths, names, hashes and access
+  - record zero open in-scope technical gaps or fail closed
+  outputs:
+  - acceptance record
+  gate: K06-G04
+  on_fail: Counts, paths, hashes and access must match
+- id: S14
+  name: Package, release and rollback-bind
+  inputs:
+  - accepted outputs
+  actions:
+  - regenerate manifests, checksums, review evidence and release bindings
+  - build a deterministic ZIP with the standard package name
+  - verify detached full-byte SHA-256 and rollback lineage
+  outputs:
+  - package + manifest + sidecar
+  gate: K13-G04
+  on_fail: Deterministic ZIP and detached full-byte SHA-256
+- id: S15
+  name: Respond and capture learning
+  inputs:
+  - release evidence
+  actions:
+  - deliver the result in the user language
+  - state production and external constraints without overclaim
+  - capture reusable learning and telemetry when authorized
+  outputs:
+  - user result + lesson/telemetry
+  gate: K14-G04
+  on_fail: State constraints and never overclaim production readiness
+stage_notes:
+- 'source: package workflow YAML; the Markdown workflow has the same stage, gate, input, output and on_fail for all 16 stages (checked).'
+- S11's name is the workflow's own wording; it is a role-separated review on exact bytes, never a human independent review where a gate
+  needs one.
+- 'Control points that block: S03 authority, S04 baseline, S07 rule resolution, S10 validation, S11 review, S13 acceptance, S14 release.'
+router:
+  principles:
+  - infer only reversible defaults
+  - ask only for material missing choices
+  - never infer authorization
+  - never turn social chat into a heavy workflow
+  - emit one compact prompt packet for every task tier
+  - bind project work to one or more canonical lifecycle phases
+  tiers:
+  - tier: T0
+    name: SOCIAL_OR_ACK
+    criteria: greeting, thanks, acknowledgement, no requested outcome
+    workflow:
+    - S00
+    - S01
+    - S15
+    artifact_required: false
+  - tier: T1
+    name: SIMPLE_TASK
+    criteria: single outcome, bounded entity, no risky mutation
+    workflow:
+    - S00
+    - S01
+    - S02
+    - S05
+    - S08
+    - S10
+    - S13
+    - S15
+    artifact_required: false
+  - tier: T2
+    name: MULTI_STEP_ANALYSIS
+    criteria: review, compare, summarize many items, create artifact, or multi-step request
+    workflow:
+    - S00
+    - S01
+    - S02
+    - S04
+    - S05
+    - S06
+    - S07
+    - S08
+    - S10
+    - S11
+    - S12
+    - S13
+    - S15
+    artifact_required: only if explicitly requested
+  - tier: T3
+    name: CONTROLLED_MUTATION
+    criteria: send, delete, publish, deploy, overwrite, modify external state, or high-risk action
+    workflow:
+    - S00
+    - S01
+    - S02
+    - S03
+    - S04
+    - S07
+    - S08
+    - S09
+    - S10
+    - S11
+    - S12
+    - S13
+    - S14
+    - S15
+    artifact_required: depends on request
+  default_acceptance:
+  - requested outcome is complete
+  - facts are evidence-backed
+  - all selected blocking gates pass
+  - no open in-scope technical gap
+  - external constraints are explicit
+  risk_terms:
+  - deploy
+  - delete
+  - send
+  - publish
+  - overwrite
+  - grant access
+  - revoke access
+  - make payment
+  - rotate secret
+  - xóa
+  - gửi
+  - triển khai
+  - xuất bản
+  - ghi đè
+  - cấp quyền
+  - thu hồi quyền
+  - thanh toán
+  source: package (chat router COS-CHAT-ROUTER-001)
+compact_v3:
+  schema: compact_prompt_packet.schema.json (copied from the package; version label 0.7.0)
+  required:
+  - objective
+  - lifecycle_phases
+  - scope
+  - evidence
+  - workflow
+  - deliverables
+  - acceptance
+  conditional:
+  - controls.authority
+  - controls.rollback
+  - controls.unknowns
+  rules:
+  - lifecycle_phases holds COSK3-P00..COSK3-P15 or UNSPECIFIED
+  - evidence, deliverables and acceptance are lists
+  - 'workflow is an object: workflow_id COS-WF-001, tier T0-T3, selected_stages S00-S15, phase_basis explicit_full_lifecycle | keyword_match
+    | not_explicit'
+  - 'no other top-level field: the template line profile COMPACT_V3 is rejected by the schema (known baseline inconsistency)'
+registry_gates:
+- id: COSK3-G00
+  name: Authority, scope and package identity
+- id: COSK3-G01
+  name: Source provenance and document lifecycle
+- id: COSK3-G02
+  name: Canonical identity and registry uniqueness
+- id: COSK3-G03
+  name: Traceability and impact completeness
+- id: COSK3-G04
+  name: Security, privacy and project isolation
+- id: COSK3-G05
+  name: Opportunity/proposal evidence and claim discipline
+- id: COSK3-G06
+  name: Contract-to-delivery obligation coverage
+- id: COSK3-G07
+  name: Discovery and requirement baseline
+- id: COSK3-G08
+  name: Architecture/design and NFR decision coverage
+- id: COSK3-G09
+  name: Source/IaC/data/integration engineering readiness
+- id: COSK3-G10
+  name: UT/IT verification evidence
+- id: COSK3-G11
+  name: SAT/UAT and authorized acceptance
+- id: COSK3-G12
+  name: Migration/upgrade/modernization readiness
+- id: COSK3-G13
+  name: Deployment/go-live and rollback readiness
+- id: COSK3-G14
+  name: Transition/handover and service acceptance
+- id: COSK3-G15
+  name: Warranty/hypercare exit
+- id: COSK3-G16
+  name: Operations/maintenance/enhancement control
+- id: COSK3-G17
+  name: Retirement/decommission and retention
+- id: COSK3-G18
+  name: Lessons/reuse promotion and applicability
+- id: COSK3-G19
+  name: Provable Output and reproducibility
+- id: COSK3-G20
+  name: Independent closure review
+- id: COSK3-G21
+  name: Constitutional applicability and module conformance
+- id: COSK3-G22
+  name: Universal Traceability closure
+- id: COSK3-G23
+  name: AI Authority Zone protection
+- id: COSK3-G24
+  name: AI anti-overconstraint
+- id: COSK3-G25
+  name: Output Proof Manifest
+- id: COSK3-G26
+  name: Fail-closed constitutional aggregation
+- id: COSK3-G27
+  name: Independent B02 closure review
+- id: COSK3-B03-G01
+  name: Canonical conflict fail-closed gate
+- id: COSK3-B03-G02
+  name: Release authority fail-closed gate
+- id: COSK3-B03-G03
+  name: Registry schema and semantic integrity gate
+- id: COSK3-B03-G04
+  name: Mutation audit gate
+- id: COSK3-B03-G05
+  name: Supersession lineage and rollback gate
+- id: COSK3-B03-G06
+  name: Migration compatibility and protected-state gate
+- id: COSK3-B03-G07
+  name: Independent closure review gate
+registry_gates_note: 'source: package registry B03, state CANDIDATE / NOT_PRODUCTION_READY. Always written with the COSK3- prefix. These
+  are not the execution gates G00-G11 below: the same numbers have different meanings.'
+execution_gates:
+- id: G00
+  name: Baseline Preservation
+  evidence: Before and after snapshot; no unauthorized mutation
+- id: G01
+  name: Input Manifest
+  evidence: Version, hash, authority and source list
+- id: G02
+  name: Knowledge Verification
+  evidence: Conflict scan; unresolved stays OPEN
+- id: G03
+  name: Trace / Slice Completeness
+  evidence: Requirement -> artifact -> test -> evidence; orphan scan
+- id: G04
+  name: Build / Unit / Schema
+  evidence: Native commands, test logs, schema reports
+- id: G05
+  name: Contract / Integration
+  evidence: Approved contracts and executable integration tests
+- id: G06
+  name: Automated Review
+  evidence: Security, dependency, quality and prohibited-pattern scans
+- id: G07
+  name: Self Review
+  evidence: Findings and disposition of Critical and High
+- id: G08
+  name: Independent Review
+  evidence: A reviewer independent of the generator reruns and approves
+- id: G09
+  name: Operations / NFR / Recovery
+  evidence: Target environment, secrets, backup and recovery evidence
+- id: G10
+  name: Authorized Acceptance
+  evidence: Scope-bound acceptance by the right authority
+- id: G11
+  name: Registration / Retrieval Honesty
+  evidence: Registry and index show the real state
+execution_gates_note: 'source: explanatory (architecture review taxonomy, not found in the package). Written G00-G11 without prefix;
+  never equal to COSK3-Gxx or Kxx-Gyy.'
+gate_systems:
+- id: Kxx-Gyy
+  source: Module gates.csv and the canonical stage matrix
+  blocks_at: Each stage S00-S15
+  applies: The direct gate must pass before the stage completes
+- id: G00-G11
+  source: Architecture review, execution quality taxonomy
+  blocks_at: Review, acceptance, release by scope
+  applies: Only with a gate contract, a runner and matching authority
+- id: R1-R6
+  source: Release readiness for a target
+  blocks_at: Before a target GO or production claim
+  applies: Target deployments; never inferred from a ZIP
+- id: P0-Gxx
+  source: P0 control workbook
+  blocks_at: Session, baseline, scope, acceptance
+  applies: When P0 controls apply; does not replace stage gates
+- id: UG-Gxx
+  source: Universal engineering rules
+  blocks_at: Engineering verification and acceptance
+  applies: When a universal rule applies; UG-G09 needs independent review
+- id: SK-01-SK-18
+  source: Capability and gate suite with the package runner
+  blocks_at: Package verification
+  applies: run_gates.py expects 7 fixed + 18 SK gate ids
+gate_rules:
+- 'Each run records selected_gates: the direct module gate of the stage plus every other gate that really applies, with the reason.'
+- A blocking extra gate that has not passed cannot be bypassed by a PASS of the direct gate.
+- No 1:1 crosswalk between G00-G11 and Kxx-Gyy has evidence; never invent one.
+pass_definition:
+- input has the right version and hash
+- the check actually ran
+- the pass condition is met
+- evidence can be re-checked
+- review or approval is present when the gate requires it
+statuses:
+  gate:
+  - PASS
+  - FAIL
+  - NOT_RUN
+  - OPEN
+  - HOLD
+  - BLOCKED
+  - STALE
+  - NOT_MEASURABLE
+  knowledge:
+  - CANDIDATE
+  - VERIFIED
+  - APPROVED
+  - SUPERSEDED
+  - STALE
+  completion:
+  - CREATED
+  - FUNCTIONALLY_TESTED
+  - PROCESS_SEPARATED_REVIEWED
+  - INDEPENDENTLY_REVIEWED
+  - ACCEPTED
+  - PROMOTED
+  resolution_proposed:
+  - RESOLVED_VERIFIED
+  - RESOLVED_METADATA_ONLY
+  - NOT_RESOLVED
+  - BLOCKED_CONFLICT
+  - STALE
+  verification_levels:
+  - VERIFIED
+  - FROM_SOURCE
+  - REPORTED
+  - INFERENCE
+  - CONTENT_NOT_FULLY_VERIFIED
+  record:
+  - CONFIRMED
+  - CANDIDATE
+  - ASSUMPTION
+  - OPEN
+  - HOLD
+  - NOT_VERIFIED
+  - ACCEPTED_WITH_EXCEPTION
+  - OUT_OF_SCOPE_EXTERNAL_CONSTRAINT
+completion_rule: requested outputs exist, all selected blocking gates PASS, lifecycle binding valid, compact packet validates, zero
+  open in-scope technical gaps, references resolve, external and non-production constraints stated (operating manual section 7)
+flows:
+  F1:
+    name: Ingest & Canonicalize
+    path:
+    - K01
+    - K02
+    - K04
+    - K03
+    - K08
+    - K02
+    control: Never drop provenance; equal-authority conflict -> BLOCKED_CONFLICT
+  F2:
+    name: Project-to-Core Promotion
+    path:
+    - K09
+    - K10
+    - K06
+    - K08
+    - K13
+    control: A project fact never becomes a universal rule by itself
+  F3:
+    name: Generation / Reconstruction
+    path:
+    - K07
+    - K08
+    - K13
+    control: A generated artifact is not production-ready
+  F4:
+    name: Graph / Vector / Search
+    path:
+    - K05
+    - K14
+    control: Search is read-only; index state shows source and freshness
+  F5:
+    name: Change / Supersede
+    path:
+    - K06
+    - K13
+    - K08
+    control: Copy-on-write; never reuse an old PASS for a new hash
+roles:
+- id: request_owner
+  does: Goal, scope, acceptance, business decision
+- id: knowledge_owner
+  does: Canonical identity, source precedence, lifecycle, conflicts
+- id: generator
+  does: Creates artifacts, test logs, run manifest
+- id: reviewer
+  does: Independent review per gate, findings, review decision
+- id: release_authority
+  does: Approves promotion and release on the frozen subject and evidence
+- id: security_privacy_owner
+  does: ACL, classification, secrets, sharing rights
+role_rule: One person may hold several roles, but never to cancel a gate that needs independence.
+proposed:
+- canonical_resolution_protocol
+- resolution_labels
+- raci
+- sla
+- stage_s11_s12_rerun_rule
+open_items:
+- id: KOA-OPEN-006
+  what: 'Open: four modules have two names (module_manifest.json vs policy.yaml): K04, K05, K06, K10. The spec uses module_manifest.json.'
+- id: KOA-OPEN-007
+  what: 'Open: explanatory gates G00-G11 do not match registry gates COSK3-G00..G11 of the same numbers; the architecture review source
+    of G00-G11 is not in the package.'
+- id: KOA-OPEN-008
+  what: 'Open: constitutional principle ids COSK3-P01..P18 reuse the P prefix of lifecycle phases COSK3-P00..P15.'
+- id: KOA-OPEN-009
+  what: 'Open: the COMPACT_V3 template carries profile COMPACT_V3, which the schema rejects.'

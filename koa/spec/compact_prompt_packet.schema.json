@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cos:compact-prompt-packet:0.7.0",
+  "title": "COS 0.7.0 Compact Prompt Packet",
+  "type": "object",
+  "required": [
+    "objective",
+    "lifecycle_phases",
+    "scope",
+    "evidence",
+    "workflow",
+    "deliverables",
+    "acceptance"
+  ],
+  "properties": {
+    "objective": {"type": "string", "minLength": 1},
+    "lifecycle_phases": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "anyOf": [
+          {"const": "UNSPECIFIED"},
+          {"type": "string", "pattern": "^COSK3-P(0[0-9]|1[0-5])$"}
+        ]
+      }
+    },
+    "scope": {"type": "string", "minLength": 1},
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "workflow": {
+      "type": "object",
+      "required": ["workflow_id", "tier", "selected_stages", "phase_basis"],
+      "properties": {
+        "workflow_id": {"const": "COS-WF-001"},
+        "tier": {"enum": ["T0", "T1", "T2", "T3"]},
+        "selected_stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "pattern": "^S(0[0-9]|1[0-5])$"}
+        },
+        "phase_basis": {"enum": ["explicit_full_lifecycle", "keyword_match", "not_explicit"]}
+      },
+      "additionalProperties": false
+    },
+    "deliverables": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "acceptance": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "controls": {
+      "type": "object",
+      "properties": {
+        "authority": {"type": "string"},
+        "rollback": {"type": "string"},
+        "unknowns": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,8 @@
+KOA Assistant for Microsoft 365 Copilot
+Copyright 2026 Quang Xuân Trần
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It contains a description of the KOA (Knowledge Orchestration & Assurance) method in koa/spec/ and
+appPackage/, and copies of KOA files listed in koa/spec/core-files.json (workflow, chat router, packet
+schema and template, lifecycle phase registry) plus a table of the module gates. It does not contain the KOA package itself or any
+project data.

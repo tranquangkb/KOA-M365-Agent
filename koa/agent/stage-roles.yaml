@@ -1,0 +1,51 @@
+# How KOA Assistant (Microsoft 365 Copilot) takes part in each KOA stage. This file belongs to this repo, not to KOA:
+# KOA's own stage definitions are in koa/spec/koa.yaml. tools/build_reference.py combines both into the
+# koa-stages skill.
+S00:
+  copilot: Restate the request; list objective, named entities, deliverables, constraints and the user's language.
+  outside: none
+S01:
+  copilot: Write the COMPACT_V3 packet (skill koa-intake) and check it field by field against the schema.
+  outside: none
+S02:
+  copilot: Pick the tier T0-T3, bind lifecycle phases, classify change risk.
+  outside: Security and privacy owner on a high-risk request.
+S03:
+  copilot: Name who may approve each change; mark read-only work as allowed and every change as waiting for that person.
+  outside: The person with authority decides.
+S04:
+  copilot: Name the baseline and its hash level; hash files the user uploads with Code Interpreter.
+  outside: Hash the full package ZIP and check archive safety on a machine with the bytes.
+S05:
+  copilot: Search and read the sources; label missing, conflicting and unreachable evidence.
+  outside: Give access to a source the user cannot open.
+S06:
+  copilot: Write knowledge records and the trace chain with source locations and uncertainty (skill koa-evidence).
+  outside: Knowledge owner settles conflicts.
+S07:
+  copilot: Propose the rule and gate set with reasons (skill koa-gates); mark rules that cannot be resolved as OPEN.
+  outside: Resolve rules through the rule reference matrix in the package; knowledge owner confirms.
+S08:
+  copilot: Draft ordered steps, positive, negative and rollback tests, and acceptance criteria before any change.
+  outside: The plan owner approves the plan.
+S09:
+  copilot: Never executes changes. Drafts the exact change list and the mutation log to keep.
+  outside: A person or runner executes, logs each change and its target.
+S10:
+  copilot: Read test logs and exit codes; mark checks without logs NOT_RUN; open a gap for each blocking failure.
+  outside: Run the checks (project tests, verify_package.py, run_gates.py) and keep raw logs.
+S11:
+  copilot: Prepare the review package and findings ledger on the frozen hash (skill koa-review).
+  outside: A role-separated reviewer reviews; a human independent reviewer where a gate needs one.
+S12:
+  copilot: Sort gaps by severity, dependency and blast radius; list stale evidence and gates to rerun.
+  outside: Apply fixes and rerun affected gates; at most 10 rounds.
+S13:
+  copilot: Compare requested and delivered outputs (counts, paths, names, hashes, access) and draft the acceptance record.
+  outside: The acceptance authority decides.
+S14:
+  copilot: Check manifests, checksums and the sidecar hash from their reports; draft release and rollback notes.
+  outside: Build the deterministic ZIP and SHA-256 sidecar with the release tools.
+S15:
+  copilot: Give the result in the user's language with limits and non-production constraints; propose a lesson.
+  outside: Knowledge owner decides whether a lesson is promoted (flow F2).

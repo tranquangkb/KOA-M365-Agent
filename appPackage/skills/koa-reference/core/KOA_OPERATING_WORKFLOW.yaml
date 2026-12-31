@@ -1,0 +1,463 @@
+workflow_id: COS-WF-001
+name: KOA end-to-end evidence-driven operating workflow
+version: 0.7.0
+status: APPROVED
+applies_to:
+- simple chat normalized into a task
+- analysis
+- artifact creation
+- controlled mutation
+- gap remediation
+- release
+- full project lifecycle COSK3-P00 through COSK3-P15
+entry:
+  required:
+  - raw user message
+  - available context
+  - authority context
+  defaults:
+  - preserve user language
+  - least-privilege execution
+  - no invented facts
+  clarify_only_when: a missing choice materially changes outcome and cannot be resolved read-only
+stages:
+- order: 0
+  stage_id: S00
+  name: Capture request
+  inputs:
+  - raw message
+  actions:
+  - extract objective, named entities, requested deliverables and explicit constraints
+  - record user language and direct identifiers
+  - reject empty or contradictory request envelopes
+  outputs:
+  - request envelope
+  gate: K00-G01
+  on_fail: Fail closed on missing authority for side effects
+  next: S01
+- order: 1
+  stage_id: S01
+  name: Normalize simple chat
+  inputs:
+  - request envelope
+  actions:
+  - produce the COMPACT_V3 prompt packet
+  - retain only outcome-driving fields at top level
+  - emit authority, rollback and unknowns only when relevant
+  outputs:
+  - standard prompt packet
+  gate: K07-G01
+  on_fail: Ask one question only if material ambiguity remains
+  next: S02
+- order: 2
+  stage_id: S02
+  name: Classify intent, risk and scope
+  inputs:
+  - prompt packet
+  actions:
+  - classify task tier T0-T3
+  - bind explicit project lifecycle phase(s) P00-P15
+  - classify mutation risk without substring false positives
+  outputs:
+  - routing decision
+  gate: K12-G01
+  on_fail: Escalate risk; never downgrade by wording
+  next: S03
+- order: 3
+  stage_id: S03
+  name: Resolve authority and permissions
+  inputs:
+  - routing decision
+  actions:
+  - resolve authority boundary and applicable confirmation control
+  - separate read-only analysis from external mutation
+  - block unauthorized side effects
+  outputs:
+  - authority decision
+  gate: K00-G01
+  on_fail: Read-only may continue; mutation blocks without authority
+  next: S04
+- order: 4
+  stage_id: S04
+  name: Lock baseline and inventory
+  inputs:
+  - authorized request
+  actions:
+  - inventory the exact baseline
+  - validate archive safety and detached hash when present
+  - freeze package-root-relative scope
+  outputs:
+  - hash-bound baseline
+  gate: K01-G01
+  on_fail: Stop on unsafe archive or hash mismatch
+  next: S05
+- order: 5
+  stage_id: S05
+  name: Retrieve minimum evidence
+  inputs:
+  - baseline and query plan
+  actions:
+  - retrieve the minimum authoritative evidence
+  - open referenced content before reliance
+  - record missing, conflicting and inaccessible evidence
+  outputs:
+  - evidence set
+  gate: K05-G01
+  on_fail: Label missing/contradictory evidence
+  next: S06
+- order: 6
+  stage_id: S06
+  name: Build knowledge and traceability
+  inputs:
+  - evidence set
+  actions:
+  - construct canonical task knowledge
+  - bind claims to provenance and lifecycle phase
+  - preserve uncertainty and temporal validity
+  outputs:
+  - canonical task knowledge
+  gate: K04-G03
+  on_fail: Preserve source locations, conflicts and uncertainty
+  next: S07
+- order: 7
+  stage_id: S07
+  name: Select rules and workflow branch
+  inputs:
+  - canonical task knowledge
+  actions:
+  - resolve applicable rules through the canonical rule matrix
+  - select blocking gates and failure semantics
+  - record exclusions and external constraints
+  outputs:
+  - applicable rule/gate set
+  gate: K06-G02
+  on_fail: Every selected rule resolves through the rule matrix
+  next: S08
+- order: 8
+  stage_id: S08
+  name: Plan deterministic execution
+  inputs:
+  - rule/gate set
+  actions:
+  - define ordered execution steps and bounded outputs
+  - define positive, negative and rollback tests
+  - set observable acceptance criteria before execution
+  outputs:
+  - execution plan
+  gate: K07-G01
+  on_fail: Define outputs, acceptance, rollback and test plan first
+  next: S09
+- order: 9
+  stage_id: S09
+  name: Execute within bounded scope
+  inputs:
+  - approved plan
+  actions:
+  - execute only approved bounded operations
+  - log each mutation and exact target
+  - preserve unrelated content and three-root topology
+  outputs:
+  - candidate outputs
+  gate: K12-G03
+  on_fail: No silent side effect; log each mutation
+  next: S10
+- order: 10
+  stage_id: S10
+  name: Validate positive and negative paths
+  inputs:
+  - candidate outputs
+  actions:
+  - run positive, negative, schema, integrity and regression checks
+  - open a technical gap for every blocking failure
+  - retain raw evidence and exit codes
+  outputs:
+  - validation evidence
+  gate: K08-G03
+  on_fail: Any blocking failure opens a gap
+  next: S11
+- order: 11
+  stage_id: S11
+  name: Independent self-review
+  inputs:
+  - validation evidence
+  actions:
+  - freeze the review subject
+  - run role-separated technical review against exact bytes
+  - write a findings ledger without reusing unsupported executor claims
+  outputs:
+  - findings ledger
+  gate: K08-G04
+  on_fail: Reviewer logic must not reuse unsupported executor claims
+  next: S12
+- order: 12
+  stage_id: S12
+  name: Remediate iteratively
+  inputs:
+  - findings ledger
+  actions:
+  - sort gaps by severity, dependency and blast radius
+  - apply the smallest deterministic fix
+  - rebuild controls and rerun audit, verifier and all affected gates
+  outputs:
+  - remediated candidate
+  gate: K08-G04
+  on_fail: Repeat affected stages; max 10; no waiver by repetition
+  next: S13
+- order: 13
+  stage_id: S13
+  name: Reconcile requested vs actual outputs
+  inputs:
+  - remediated candidate
+  actions:
+  - reconcile requested and actual deliverables
+  - verify counts, paths, names, hashes and access
+  - record zero open in-scope technical gaps or fail closed
+  outputs:
+  - acceptance record
+  gate: K06-G04
+  on_fail: Counts, paths, hashes and access must match
+  next: S14
+- order: 14
+  stage_id: S14
+  name: Package, release and rollback-bind
+  inputs:
+  - accepted outputs
+  actions:
+  - regenerate manifests, checksums, review evidence and release bindings
+  - build a deterministic ZIP with the standard package name
+  - verify detached full-byte SHA-256 and rollback lineage
+  outputs:
+  - package + manifest + sidecar
+  gate: K13-G04
+  on_fail: Deterministic ZIP and detached full-byte SHA-256
+  next: S15
+- order: 15
+  stage_id: S15
+  name: Respond and capture learning
+  inputs:
+  - release evidence
+  actions:
+  - deliver the result in the user language
+  - state production and external constraints without overclaim
+  - capture reusable learning and telemetry when authorized
+  outputs:
+  - user result + lesson/telemetry
+  gate: K14-G04
+  on_fail: State constraints and never overclaim production readiness
+  next: END
+global_stop_conditions:
+- unresolved blocking authority
+- unsafe or unauthorized mutation
+- baseline hash mismatch
+- missing required evidence
+- failed blocking gate
+- iteration limit exceeded
+iteration:
+  max_iterations: 10
+  continue_when:
+  - open in-scope technical gap > 0
+  - affected gate FAIL
+  - reference unresolved
+  - acceptance criterion unmet
+  stop_when:
+  - open in-scope technical gap = 0
+  - all affected gates PASS
+  - all requested deliverables present
+  external_constraint_rule: Record as OUT_OF_SCOPE_EXTERNAL_CONSTRAINT; never claim it is resolved.
+prompt_contract:
+  profile: COMPACT_V3
+  schema_ref: 00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json
+  template_ref: 00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/COMPACT_PROMPT_PACKET_TEMPLATE.yaml
+  required_top_level_fields:
+  - objective
+  - lifecycle_phases
+  - scope
+  - evidence
+  - workflow
+  - deliverables
+  - acceptance
+  conditional_controls:
+  - authority
+  - rollback
+  - unknowns
+  rule: Keep outcome-driving fields at top level; emit conditional controls only when relevant.
+project_lifecycle:
+  registry_ref: 00_COS_Core/02_Canonical_Registry/b01_b05_merged/B01/core/registry/lifecycle_phase_registry.json
+  coverage: COMPLETE_P00_P15
+  required_phase_ids:
+  - COSK3-P00
+  - COSK3-P01
+  - COSK3-P02
+  - COSK3-P03
+  - COSK3-P04
+  - COSK3-P05
+  - COSK3-P06
+  - COSK3-P07
+  - COSK3-P08
+  - COSK3-P09
+  - COSK3-P10
+  - COSK3-P11
+  - COSK3-P12
+  - COSK3-P13
+  - COSK3-P14
+  - COSK3-P15
+  selection_rule: Bind project work to every explicit phase; use all P00-P15 for full-lifecycle requests; use UNSPECIFIED
+    only when no phase is expressed.
+  execution_rule: Apply S00-S15 within each selected phase and preserve phase owner, minimum artifacts, gate evidence
+    and external runtime constraints.
+  phases:
+  - phase_id: COSK3-P00
+    name: Knowledge Foundation
+    owner_role_id: COSK3-ROLE-001
+    minimal_artifact_ids:
+    - ART-001
+    - ART-002
+    - ART-003
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P01
+    name: Opportunity / Presales / Proposal
+    owner_role_id: COSK3-ROLE-011
+    minimal_artifact_ids:
+    - ART-101
+    - ART-102
+    - ART-103
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P02
+    name: Contract-to-Delivery
+    owner_role_id: COSK3-ROLE-012
+    minimal_artifact_ids:
+    - ART-201
+    - ART-202
+    - ART-203
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P03
+    name: Project Governance
+    owner_role_id: COSK3-ROLE-013
+    minimal_artifact_ids:
+    - ART-301
+    - ART-302
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P04
+    name: Discovery
+    owner_role_id: COSK3-ROLE-014
+    minimal_artifact_ids:
+    - ART-401
+    - ART-402
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P05
+    name: Requirements
+    owner_role_id: COSK3-ROLE-015
+    minimal_artifact_ids:
+    - ART-501
+    - ART-502
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P06
+    name: Architecture / Design
+    owner_role_id: COSK3-ROLE-016
+    minimal_artifact_ids:
+    - ART-601
+    - ART-602
+    - ART-603
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P07
+    name: Source / IaC / Data / Integration
+    owner_role_id: COSK3-ROLE-017
+    minimal_artifact_ids:
+    - ART-701
+    - ART-702
+    - ART-703
+    - ART-704
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P08
+    name: UT / IT / SAT / UAT
+    owner_role_id: COSK3-ROLE-018
+    minimal_artifact_ids:
+    - ART-801
+    - ART-802
+    - ART-803
+    - ART-804
+    - ART-805
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P09
+    name: Migration / Upgrade / Modernization
+    owner_role_id: COSK3-ROLE-019
+    minimal_artifact_ids:
+    - ART-901
+    - ART-902
+    - ART-903
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P10
+    name: Deployment / Go-Live
+    owner_role_id: COSK3-ROLE-020
+    minimal_artifact_ids:
+    - ART-1001
+    - ART-1002
+    - ART-1003
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P11
+    name: Transition / Handover
+    owner_role_id: COSK3-ROLE-021
+    minimal_artifact_ids:
+    - ART-1101
+    - ART-1102
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P12
+    name: Warranty / Hypercare
+    owner_role_id: COSK3-ROLE-022
+    minimal_artifact_ids:
+    - ART-1201
+    - ART-1202
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P13
+    name: Operations / Maintenance / Enhancement
+    owner_role_id: COSK3-ROLE-023
+    minimal_artifact_ids:
+    - ART-1301
+    - ART-1302
+    - ART-1303
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P14
+    name: Retirement / Decommission
+    owner_role_id: COSK3-ROLE-024
+    minimal_artifact_ids:
+    - ART-1401
+    - ART-1402
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+  - phase_id: COSK3-P15
+    name: Lessons Learned / Knowledge Reuse
+    owner_role_id: COSK3-ROLE-025
+    minimal_artifact_ids:
+    - ART-1501
+    - ART-1502
+    - ART-1503
+    coverage_status: COVERED_SINGLE_OWNER
+    runtime_status: NOT_CHECKED
+framework_identity:
+  acronym: KOA
+  display_name: Knowledge Orchestration & Assurance Framework
+  version: 0.7.0
+  status: ACTIVE_STANDARD
+canonical_path: 00_COS_Core/07_Generation_Reconstruction/workflows/KOA_OPERATING_WORKFLOW.yaml
+compatibility:
+  stable_workflow_id_preserved: true
+  legacy_aliases:
+  - COS
+  - KORA
+  legacy_path: 00_COS_Core/07_Generation_Reconstruction/workflows/COS_OPERATING_WORKFLOW.yaml
+  physical_root_preserved: 00_COS_Core
+  canonical_id_namespace_preserved: COSK3

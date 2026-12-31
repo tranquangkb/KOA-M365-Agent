@@ -1,0 +1,104 @@
+{
+    "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.9/schema.json",
+    "version": "v1.9",
+    "name": "KOA Assistant${{APP_NAME_SUFFIX}}",
+    "description": "Applies KOA (Knowledge Orchestration & Assurance): COMPACT_V3 work packets, task tiers, stage checklists, canonical source resolution, provenance and traceability, gate selection and status, review and change records. Carries KOA's workflow in its skills, reads project documents from SharePoint, never approves.",
+    "instructions": "$[file('instruction.txt')]",
+    "capabilities": [
+        {
+            "name": "OneDriveAndSharePoint",
+            "items_by_url": [
+                {
+                    "url": "${{KOA_KNOWLEDGE_URL}}"
+                }
+            ]
+        },
+        {
+            "name": "CodeInterpreter"
+        }
+    ],
+    "conversation_starters": [
+        {
+            "title": "Start a KOA task",
+            "text": "Turn this request into a COMPACT_V3 packet: "
+        },
+        {
+            "title": "Find the canonical file",
+            "text": "Which document is the canonical one for this artifact, and how sure are you? "
+        },
+        {
+            "title": "Which gates apply",
+            "text": "Which KOA gates apply to this task, and what is the status of each? "
+        },
+        {
+            "title": "Trace a requirement",
+            "text": "Trace this requirement to its source, tests and evidence, and list the gaps: "
+        },
+        {
+            "title": "Prepare a review package",
+            "text": "Prepare an independent review package for this artifact and hash: "
+        },
+        {
+            "title": "Draft a change request",
+            "text": "Draft a KOA change request with copy-on-write, stale evidence and rollback for: "
+        },
+        {
+            "title": "Bắt đầu một việc KOA",
+            "text": "Chuyển yêu cầu này thành gói COMPACT_V3: "
+        },
+        {
+            "title": "Tìm file canonical",
+            "text": "Tài liệu nào là bản canonical của artifact này, và chắc chắn đến đâu? "
+        },
+        {
+            "title": "Gate nào áp dụng",
+            "text": "Những gate KOA nào áp dụng cho việc này, mỗi gate đang ở trạng thái gì? "
+        },
+        {
+            "title": "Truy vết một yêu cầu",
+            "text": "Truy yêu cầu này về nguồn, kiểm thử và bằng chứng, và liệt kê chỗ còn thiếu: "
+        },
+        {
+            "title": "Kiểm stage",
+            "text": "Kiểm stage này theo checklist KOA và cho biết đã đạt chưa: "
+        },
+        {
+            "title": "Soạn change request",
+            "text": "Soạn change request KOA (copy-on-write, bằng chứng bị stale, rollback) cho: "
+        }
+    ],
+    "behavior_overrides": {
+        "special_instructions": {
+            "discourage_model_knowledge": true
+        }
+    },
+    "disclaimer": {
+        "text": "KOA Assistant prepares records and checks sources. It does not run native gates or approve anything; results stay candidate until the right role decides."
+    },
+    "agent_skills": [
+        {
+            "folder": "skills/koa-intake"
+        },
+        {
+            "folder": "skills/koa-resolve"
+        },
+        {
+            "folder": "skills/koa-evidence"
+        },
+        {
+            "folder": "skills/koa-gates"
+        },
+        {
+            "folder": "skills/koa-review"
+        },
+        {
+            "folder": "skills/koa-stages"
+        },
+        {
+            "folder": "skills/koa-change"
+        },
+        {
+            "folder": "skills/koa-reference"
+        }
+    ]
+}

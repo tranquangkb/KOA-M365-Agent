@@ -1,0 +1,25 @@
+{
+  "KOA_OPERATING_WORKFLOW.yaml": {
+    "package_path": "00_COS_Core/07_Generation_Reconstruction/workflows/KOA_OPERATING_WORKFLOW.yaml",
+    "sha256": "9736ba050efcd92632768741253d7dfca96a7761efe984783d4a0b087bf6f262",
+    "adapted": "version label changed to 0.7.0; otherwise identical to the package file"
+  },
+  "CHAT_TO_WORKFLOW_ROUTER.yaml": {
+    "package_path": "00_COS_Core/07_Generation_Reconstruction/chat_router/CHAT_TO_WORKFLOW_ROUTER.yaml",
+    "sha256": "3b093c32b3ccd770cbbeecbd25eab8cf34aa0a24a0533516086cd567a2074887",
+    "adapted": "version label changed to 0.7.0; otherwise identical to the package file"
+  },
+  "COMPACT_PROMPT_PACKET_TEMPLATE.yaml": {
+    "package_path": "00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/COMPACT_PROMPT_PACKET_TEMPLATE.yaml",
+    "sha256": "697abf5d65af02dbea849c51e9c42796259a75806f173ff988d826f5a987f646"
+  },
+  "lifecycle_phase_registry.json": {
+    "package_path": "00_COS_Core/02_Canonical_Registry/b01_b05_merged/B01/core/registry/lifecycle_phase_registry.json",
+    "sha256": "764f18314806af50c7944ec30c84b5e13313fce0a136d258bd83deb8025835e3"
+  },
+  "compact_prompt_packet.schema.json": {
+    "package_path": "00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json",
+    "sha256": "4201c548c4a089fb92f8f7ae29d2cb4bcb23ad190df8d922d703d2b7c12828a6",
+    "adapted": "version label changed to 0.7.0; otherwise identical to the package file"
+  }
+}

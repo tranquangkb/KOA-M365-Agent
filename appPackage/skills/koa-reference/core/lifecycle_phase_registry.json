@@ -1,0 +1,318 @@
+[
+  {
+    "phase_id": "COSK3-P00",
+    "name": "Knowledge Foundation",
+    "primary_owner": "COSK3-B01-M001",
+    "secondary_modules": [
+      "COSK3-B01-M002",
+      "COSK3-B01-M003",
+      "COSK3-B01-M004",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M008",
+      "COSK3-B01-M009",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-001",
+    "minimal_artifact_ids": [
+      "ART-001",
+      "ART-002",
+      "ART-003"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P01",
+    "name": "Opportunity / Presales / Proposal",
+    "primary_owner": "COSK3-B01-M011",
+    "secondary_modules": [
+      "COSK3-B01-M004",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M008",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-011",
+    "minimal_artifact_ids": [
+      "ART-101",
+      "ART-102",
+      "ART-103"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P02",
+    "name": "Contract-to-Delivery",
+    "primary_owner": "COSK3-B01-M012",
+    "secondary_modules": [
+      "COSK3-B01-M011",
+      "COSK3-B01-M013",
+      "COSK3-B01-M005",
+      "COSK3-B01-M007"
+    ],
+    "owner_role_id": "COSK3-ROLE-012",
+    "minimal_artifact_ids": [
+      "ART-201",
+      "ART-202",
+      "ART-203"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P03",
+    "name": "Project Governance",
+    "primary_owner": "COSK3-B01-M013",
+    "secondary_modules": [
+      "COSK3-B01-M001",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-013",
+    "minimal_artifact_ids": [
+      "ART-301",
+      "ART-302"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P04",
+    "name": "Discovery",
+    "primary_owner": "COSK3-B01-M014",
+    "secondary_modules": [
+      "COSK3-B01-M004",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M013"
+    ],
+    "owner_role_id": "COSK3-ROLE-014",
+    "minimal_artifact_ids": [
+      "ART-401",
+      "ART-402"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P05",
+    "name": "Requirements",
+    "primary_owner": "COSK3-B01-M015",
+    "secondary_modules": [
+      "COSK3-B01-M014",
+      "COSK3-B01-M005",
+      "COSK3-B01-M007",
+      "COSK3-B01-M008"
+    ],
+    "owner_role_id": "COSK3-ROLE-015",
+    "minimal_artifact_ids": [
+      "ART-501",
+      "ART-502"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P06",
+    "name": "Architecture / Design",
+    "primary_owner": "COSK3-B01-M016",
+    "secondary_modules": [
+      "COSK3-B01-M015",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-016",
+    "minimal_artifact_ids": [
+      "ART-601",
+      "ART-602",
+      "ART-603"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P07",
+    "name": "Source / IaC / Data / Integration",
+    "primary_owner": "COSK3-B01-M017",
+    "secondary_modules": [
+      "COSK3-B01-M016",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M008",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-017",
+    "minimal_artifact_ids": [
+      "ART-701",
+      "ART-702",
+      "ART-703",
+      "ART-704"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P08",
+    "name": "UT / IT / SAT / UAT",
+    "primary_owner": "COSK3-B01-M018",
+    "secondary_modules": [
+      "COSK3-B01-M015",
+      "COSK3-B01-M016",
+      "COSK3-B01-M017",
+      "COSK3-B01-M007",
+      "COSK3-B01-M008"
+    ],
+    "owner_role_id": "COSK3-ROLE-018",
+    "minimal_artifact_ids": [
+      "ART-801",
+      "ART-802",
+      "ART-803",
+      "ART-804",
+      "ART-805"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P09",
+    "name": "Migration / Upgrade / Modernization",
+    "primary_owner": "COSK3-B01-M019",
+    "secondary_modules": [
+      "COSK3-B01-M016",
+      "COSK3-B01-M017",
+      "COSK3-B01-M018",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-019",
+    "minimal_artifact_ids": [
+      "ART-901",
+      "ART-902",
+      "ART-903"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P10",
+    "name": "Deployment / Go-Live",
+    "primary_owner": "COSK3-B01-M020",
+    "secondary_modules": [
+      "COSK3-B01-M017",
+      "COSK3-B01-M018",
+      "COSK3-B01-M019",
+      "COSK3-B01-M006",
+      "COSK3-B01-M008",
+      "COSK3-B01-M010"
+    ],
+    "owner_role_id": "COSK3-ROLE-020",
+    "minimal_artifact_ids": [
+      "ART-1001",
+      "ART-1002",
+      "ART-1003"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P11",
+    "name": "Transition / Handover",
+    "primary_owner": "COSK3-B01-M021",
+    "secondary_modules": [
+      "COSK3-B01-M012",
+      "COSK3-B01-M018",
+      "COSK3-B01-M020",
+      "COSK3-B01-M023"
+    ],
+    "owner_role_id": "COSK3-ROLE-021",
+    "minimal_artifact_ids": [
+      "ART-1101",
+      "ART-1102"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P12",
+    "name": "Warranty / Hypercare",
+    "primary_owner": "COSK3-B01-M022",
+    "secondary_modules": [
+      "COSK3-B01-M018",
+      "COSK3-B01-M020",
+      "COSK3-B01-M021",
+      "COSK3-B01-M023"
+    ],
+    "owner_role_id": "COSK3-ROLE-022",
+    "minimal_artifact_ids": [
+      "ART-1201",
+      "ART-1202"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P13",
+    "name": "Operations / Maintenance / Enhancement",
+    "primary_owner": "COSK3-B01-M023",
+    "secondary_modules": [
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M010",
+      "COSK3-B01-M022"
+    ],
+    "owner_role_id": "COSK3-ROLE-023",
+    "minimal_artifact_ids": [
+      "ART-1301",
+      "ART-1302",
+      "ART-1303"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P14",
+    "name": "Retirement / Decommission",
+    "primary_owner": "COSK3-B01-M024",
+    "secondary_modules": [
+      "COSK3-B01-M006",
+      "COSK3-B01-M010",
+      "COSK3-B01-M019",
+      "COSK3-B01-M023"
+    ],
+    "owner_role_id": "COSK3-ROLE-024",
+    "minimal_artifact_ids": [
+      "ART-1401",
+      "ART-1402"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  },
+  {
+    "phase_id": "COSK3-P15",
+    "name": "Lessons Learned / Knowledge Reuse",
+    "primary_owner": "COSK3-B01-M025",
+    "secondary_modules": [
+      "COSK3-B01-M003",
+      "COSK3-B01-M004",
+      "COSK3-B01-M005",
+      "COSK3-B01-M006",
+      "COSK3-B01-M007",
+      "COSK3-B01-M008"
+    ],
+    "owner_role_id": "COSK3-ROLE-025",
+    "minimal_artifact_ids": [
+      "ART-1501",
+      "ART-1502",
+      "ART-1503"
+    ],
+    "coverage_status": "COVERED_SINGLE_OWNER",
+    "runtime_status": "NOT_CHECKED"
+  }
+]

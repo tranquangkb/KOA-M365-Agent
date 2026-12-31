@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
+`version` in `appPackage/manifest.json` is the version of the app.
+
+## [0.7.0] - Unreleased
+
+First public release of KOA Assistant with KOA 0.7.0, numbered like KOA Kit. The KOA files come from the package's
+`00_COS_Core`, checked against its manifest.
+
+### Added
+- Declarative agent (manifest v1.9) with instructions and 8 skills: intake, resolve, evidence, gates, review, stages,
+  change, reference. English and Vietnamese conversation starters.
+- KOA files (workflow, chat router, packet schema and template, phase registry, module gates) inside the skills,
+  checked by hash.
+- `koa-stages`: guide and acceptance checklist for each stage S00-S15, with what Copilot does and what people do.
+- `koa/spec/koa.yaml`: KOA as data (workflow, tiers, stages, phases, modules, gates, registries) and the COMPACT_V3 schema.
+- Tools to build the skills, run the offline checks, clean the KOA core for SharePoint and make skill ZIPs; CI runs the
+  checks on every pull request.
+- Setup and usage guides with prompt templates for twelve use cases, and design notes, in English and Vietnamese; the KOA operating manual in Vietnamese.
