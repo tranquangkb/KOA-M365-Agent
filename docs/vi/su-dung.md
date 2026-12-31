@@ -2,10 +2,22 @@
 
 Về [README](../../README.vi.md). [English](../usage.md)
 
+## Hỏi ở đâu
+
+- **Cách A, Copilot Chat + memory:** hỏi trong bất kỳ phiên Copilot Chat nào sau khi đã lưu ba memory KOA
+  ([thiết lập 1.3](thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)). Copilot tự quyết lúc nào dùng memory, nên với việc
+  quan trọng hãy mở đầu câu hỏi bằng "Apply KOA" hoặc dùng template bên dưới.
+- **Cách B, agent:** chọn **KOA Assistant** trong danh sách agent, hoặc @mention nó. Ở đó khung trả lời, checklist
+  stage và gate bên dưới luôn được áp dụng.
+
+Hai cách theo cùng quy tắc: [hợp đồng trả lời KOA](../../koa/contract/KOA_RESPONSE_CONTRACT.md) (quy tắc vận hành và
+khung trả lời) nằm trong skill koa-intake của agent và, với cách A, trong thư mục KOA của bạn, nơi prompt memory 3 bảo
+Copilot đọc nó.
+
 ## Một lượt hỏi diễn ra thế nào
 
 1. Bạn hỏi bằng lời thường, tiếng Việt hoặc tiếng Anh.
-2. Agent chọn **tier** và các stage KOA mà tier đó cần:
+2. KOA chọn **tier** và các stage KOA mà tier đó cần:
 
    | Tier | Dùng cho | Stage |
    |---|---|---|
@@ -63,12 +75,13 @@ Kết quả mong đợi: hash tính bằng Code Interpreter, kèm tên và kích
 - Nêu dự án, phiên bản và phạm vi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy (log, exit code, reviewer, hash): thiếu chúng thì gate vẫn là NOT_RUN.
 - Khi agent báo BLOCKED_CONFLICT hoặc HOLD, bước tiếp theo là quyết định của con người, không phải một câu hỏi khác.
-- Muốn Copilot Chat nhận ra KOA cả ngoài agent, hãy lưu KOA vào memory của Copilot: [thiết lập 3.1](thiet-lap.md#31-lưu-koa-vào-memory-của-copilot-không-bắt-buộc).
+- Với cách A, thỉnh thoảng kiểm tra ba memory KOA vẫn được lưu đủ ([thiết lập 1.4](thiet-lap.md#14-kiểm-tra-memory)).
 
 ## Prompt template
 
 Chép template, thay phần trong `< >`, bỏ dòng không cần. Agent trả lời theo ngôn ngữ của câu hỏi. Bản tiếng Anh ở
-[docs/usage.md](../usage.md); cùng bộ template nằm ở mục 15 của KOA Operating Manual v1.5.
+[docs/usage.md](../usage.md); cùng bộ template nằm ở mục 14 của [manual KOA](manual.md). Template dùng được cả trong
+Copilot Chat (cách A) và trong agent (cách B).
 
 | Mã | Use case | Tier | Skill |
 |---|---|---|---|

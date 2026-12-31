@@ -2,45 +2,34 @@
 
 Back to [README](../README.md). [Tiếng Việt](vi/thiet-lap.md)
 
-Two ways to set it up: **path A**, Microsoft 365 Agents Toolkit (the app package from this repo, for admins and
-developers), or **path B**, Agent Builder inside Microsoft 365 Copilot (no tools to install). Steps 1-3 apply to both.
+There are two ways to use KOA in Microsoft 365 Copilot:
 
-## 1. What you need
-
-| Need | Who sets it up | Note |
+| | A. Copilot Chat + memory (main) | B. KOA Assistant agent (optional) |
 |---|---|---|
-| A Microsoft 365 tenant that allows **custom app upload** | Tenant admin | Provisioning fails without it. For a work tenant, ask your admin; this is their decision. |
-| **Microsoft 365 Copilot** licence for the users | Tenant admin | Copilot Chat users can use agents with fewer capabilities. |
-| A **SharePoint** library for KOA material | You | Optional for the method itself (it ships in the skills); needed for project documents. Users need read access. |
-| Visual Studio Code + **Microsoft 365 Agents Toolkit** extension, or the `atk` CLI | You | CLI: `npm install -g @microsoft/m365agentstoolkit-cli` |
-| Python 3.10+ with `pyyaml` (and `jsonschema` for schema checks) | You | Only for `tools/check_package.py` |
+| Where KOA works | Every Copilot Chat session | Only when you pick the agent or @mention it |
+| Setup | Upload KOA to your OneDrive, save three memory prompts | Install the app package from this repo, or build it in Agent Builder |
+| Admin needed | No, if memory is on in your tenant | Yes: custom app upload or agents with skills allowed |
+| How strict | Memory is short, and Copilot decides when to use it | Full instructions, answer frame, stage checklists and gates every time |
 
-Keep company and customer data out of this repo. The SharePoint path goes into `env/.env.dev`, which git ignores.
+Most people start with A and add B for important work that needs the full frame and gates.
 
-## 2. Tenant and admin checks
+## 1. Path A: Copilot Chat + memory (main)
 
-Ask your Microsoft 365 admin to confirm these before you start. Each one is the admin's decision.
+KOA lives in two places: the KOA files in your OneDrive, and three short memories that tell Copilot how to use them.
+Saved memories apply to every Copilot Chat session, so KOA is there whenever you chat. Nothing is installed in the
+tenant.
 
-| Check | Why |
-|---|---|
-| Custom app upload is allowed for you (path A) | Agents Toolkit provisioning registers and installs a custom app |
-| Users have Microsoft 365 Copilot, or Copilot Chat with agents allowed | Copilot Chat users get fewer capabilities; some capabilities need a Copilot licence |
-| Agents with skills are allowed | Skills are new (declarative agent manifest v1.9). With Microsoft Purview Information Barriers, admins can deploy agents with skills but users cannot add skills to agents they create (path B) |
-| Code Interpreter is allowed | The agent uses it to hash files you upload |
-| Who may publish to the whole organization | Publishing goes to the tenant catalog and an admin approves it |
-| Which SharePoint location the agent may read | The agent reads only that location, as the signed-in user |
+### 1.1 What you need
 
-Microsoft 365 Government tenants cannot publish agents through Agents Toolkit.
+- Microsoft 365 Copilot Chat, signed in with your work account.
+- **Saved memories** turned on: **... Settings and more** > **Chat settings** > **Personalization**. If you cannot turn
+  it on, your admin has turned off *Enhanced personalization* for the tenant; that is the admin's decision. Use path B,
+  or paste the three prompts at the start of a chat when you need them.
+- The KOA package (ZIP) and its SHA-256, and Python 3.10+ for the clean-up tool.
 
-## 3. Choose the SharePoint location the agent may read
+### 1.2 Put KOA in your OneDrive
 
-The agent already carries KOA's method: the workflow, chat router, packet schema and template, phase registry and
-module gates are copied from the KOA package into the `koa-reference` skill. SharePoint is for what changes:
-your project documents, and if you want, the KOA core itself.
-
-1. Pick one library or folder (for example a site "KOA" with a folder `KOA_core`). Give read access to the
-   people who will use the agent. The agent sees only what each user can open.
-2. If you put the KOA core there, copy only the generic core, never project packs or customer material:
+1. Copy only the generic KOA core, never project packs or customer material:
 
    ```bash
    python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
@@ -48,50 +37,133 @@ your project documents, and if you want, the KOA core itself.
 
    `my-terms.txt` is your own private list, one term per line: project names, customer and company names, internal
    host names. Keep it out of git. The tool copies `00_COS_Core` only and leaves out every file that names a term or
-   holds an e-mail address; upload the folder it writes. Copilot does not read inside a ZIP, so upload the files.
-3. Keep the original ZIP and its SHA-256 sidecar where reviewers can reach them; they are the baseline that reviews
-   refer to.
-4. Copy the folder's full path: in SharePoint, right-click the folder > **Details** > **Path**.
+   holds an e-mail address. It also adds the KOA response contract,
+   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: the operating rules and the
+   answer frame (header line, closing parts, date check, security risks). Prompt 3 below tells Copilot to follow it, so
+   Copilot Chat answers in the same frame as the agent.
+2. Upload the folder it writes to your OneDrive (your personal SharePoint), for example `Documents/KOA_core`. Copilot
+   does not read inside a ZIP, so upload the files.
+3. Keep the original ZIP and its SHA-256 next to it; that hash is how Copilot tells the right baseline apart.
+4. Copy the folder's path: in OneDrive, select the folder > **Details** > **Path**.
+
+### 1.3 Save KOA in Copilot memory
+
+Send each prompt below as its own message in Copilot Chat. Fill in the placeholders first: `<KOA_FOLDER_PATH>` and
+`<KOA_FOLDER_NAME>` from step 1.2, `<PARENT_FOLDER>` the folder that holds it (for example `Documents`),
+`<PACKAGE_SHA256>` the SHA-256 of your KOA ZIP, and `<COS_FOLDER_PATH>` an old COS folder (delete that sentence if you
+have none). The prompts are in English to match KOA's ids; you can translate them. Put no passwords, customer names or
+confidential text in them.
+
+   **Prompt 1: names and authority**
+
+   ```text
+   Remember: KOA (Knowledge Orchestration & Assurance Framework) is my standard working framework for discovery,
+   analysis, migration, architecture, proposals, Q&A and project artifacts. KOA is the current execution authority and
+   replaces COS. COS rules and decisions stay valid unless KOA supersedes them, but COS is only a read-only historical
+   baseline, used when I ask for comparison, regression, replay, audit, version check or lineage review. KORA was a
+   temporary name: it is not a baseline, authority, predecessor or framework version.
+   ```
+
+   **Prompt 2: how to work**
+
+   ```text
+   Remember how I apply KOA: before any task, identify the baseline, controlled delta, lifecycle phase P00-P15, stage
+   S00-S15, intent, scope, evidence class, output contract and gates. Keep short requests short and never widen scope.
+   For important work run Context, Discover, Analyze, Challenge, Generate, Independent Review, Final QA. A material
+   change goes Decision/CR, Business Rule, Flow, API, Data, Source, Test, Evidence; mark impacted artifacts stale.
+   While mandatory inputs are OPEN or HOLD, produce only labelled CANDIDATE drafts; silence is not confirmation and
+   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Start important answers with tier,
+   stage, gates, baseline and status, and end with confirmed, candidates, assumptions, open items, blockers, evidence
+   and next steps. Compare dates with today and flag passed deadlines. Architecture answers include security risks.
+   ```
+
+   **Prompt 3: where KOA lives**
+
+   ```text
+   Remember where my KOA files are: the canonical KOA repository is the folder <KOA_FOLDER_NAME> at <KOA_FOLDER_PATH>
+   in my OneDrive. Choose the KOA baseline by its role and exact SHA-256 <PACKAGE_SHA256>, never by file name, version
+   or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
+   under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
+   tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. COS material, if I keep any, is at
+   <COS_FOLDER_PATH> and is never a fallback.
+   ```
+Microsoft does not publish a size limit for memories, but Copilot may shorten or merge long ones. Keep each prompt as
+it is or shorter, send them one at a time, and check that each was saved whole (step 1.4).
+
+### 1.4 Check the memories
+
+1. After each prompt Copilot shows **Memory updated**.
+2. Ask "What do you remember about KOA?" The answer should name KOA as the authority, COS as historical only, KORA as
+   not a baseline, the operating rules, the folder and the response contract. Then ask "Open KOA_RESPONSE_CONTRACT.md
+   and list its parts" to check that Copilot can read it.
+3. Or open **... Settings and more** > **Chat settings** > **Personalization** > **Manage saved memories** and read
+   the three entries. If one is cut short or merged wrongly, delete it and send the prompt again.
+
+### 1.5 Use it
+
+Ask in any Copilot Chat session. Name the project, the version and the scope, and use the prompt templates in
+[usage](usage.md#prompt-templates). Copilot decides when a memory applies, so when an answer misses the frame or the
+gates, add "Apply KOA" to your prompt.
+
+### 1.6 Update or remove
+
+When the folder or the package hash changes, delete the old memory and send prompt 3 again. When this repo changes
+the response contract (see CHANGELOG), upload the new `koa/contract/KOA_RESPONSE_CONTRACT.md` over the copy in your
+KOA folder. To stop using KOA in
+Copilot Chat, delete the three memories under **Manage saved memories**. Microsoft's pages:
+[Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
+and [memory controls for admins](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
+
+## 2. Path B: KOA Assistant agent (optional)
+
+Use this when you want KOA's rules fixed inside an agent. It runs only when you pick **KOA Assistant** or
+@mention it.
+
+### 2.1 What you need for the agent
+
+| Need | Who sets it up | Note |
+|---|---|---|
+| A Microsoft 365 tenant that allows **custom app upload** | Tenant admin | B: Provisioning fails without it. For a work tenant, ask your admin; this is their decision. |
+| **Microsoft 365 Copilot** licence for the users | Tenant admin | Copilot Chat users can use agents with fewer capabilities. |
+| A **SharePoint** library for KOA material | You | Optional for the method itself (it ships in the skills); needed for project documents. Users need read access. |
+| Visual Studio Code + **Microsoft 365 Agents Toolkit** extension, or the `atk` CLI | You | CLI: `npm install -g @microsoft/m365agentstoolkit-cli` |
+| Python 3.10+ with `pyyaml` (and `jsonschema` for schema checks) | You | Only for `tools/check_package.py` |
+
+Keep company and customer data out of this repo. The SharePoint path goes into `env/.env.dev`, which git ignores.
+
+### 2.2 Tenant and admin checks
+
+Ask your Microsoft 365 admin to confirm these before you start. Each one is the admin's decision.
+
+| Check | Why |
+|---|---|
+| Custom app upload is allowed for you (B1) | Agents Toolkit provisioning registers and installs a custom app |
+| Users have Microsoft 365 Copilot, or Copilot Chat with agents allowed | Copilot Chat users get fewer capabilities; some capabilities need a Copilot licence |
+| Agents with skills are allowed | Skills are new (declarative agent manifest v1.9). With Microsoft Purview Information Barriers, admins can deploy agents with skills but users cannot add skills to agents they create (B2) |
+| Code Interpreter is allowed | The agent uses it to hash files you upload |
+| Who may publish to the whole organization | Publishing goes to the tenant catalog and an admin approves it |
+| Which SharePoint location the agent may read | The agent reads only that location, as the signed-in user |
+
+Microsoft 365 Government tenants cannot publish agents through Agents Toolkit.
+
+### 2.3 Choose the SharePoint location the agent may read
+
+The agent already carries KOA's method: the workflow, chat router, packet schema and template, phase registry and
+module gates are copied from the KOA package into the `koa-reference` skill. SharePoint is for what changes:
+your project documents, and if you want, the KOA core itself.
+
+1. Use the KOA folder from step 1.2, or a shared library if several people will use the agent (clean it the same
+   way with `tools/clean_core.py`). Give read access to the people who will use the agent; it sees only what each user
+   can open. Add project documents in the same place or a project site.
+2. Copy the folder's full path: in SharePoint or OneDrive, select the folder > **Details** > **Path**.
 
 Only this location is given to the agent. Without a location the agent would search everything the user can open in
 OneDrive and SharePoint, so `tools/check_package.py` fails when it is missing.
 
-### 3.1 Save KOA in Copilot memory (optional)
+### 2.4 B1: Agents Toolkit
 
-The agent carries KOA in its own instructions and skills, so it works without this step. Saving KOA in your Copilot
-memory helps Copilot Chat recognise KOA in ordinary chats too. Memory belongs to one user: each person who wants it
-sends the prompt for themselves. Microsoft does not document whether agents read saved memories, so do not rely on
-memory for the agent's rules.
-
-1. Fill in the placeholders, then send this prompt in Microsoft 365 Copilot Chat. Change the wording if you like, but
-   keep it to facts about how you work; leave out passwords, customer names and anything confidential.
-
-   ```text
-   Remember this about how I work: KOA (Knowledge Orchestration & Assurance Framework) is my standard framework for
-   discovery, analysis, architecture, proposals and project artifacts. KOA is the default authority for new work. COS
-   is only a historical baseline, used when I ask for comparison, regression, replay, audit or lineage review. KORA was
-   a temporary name and is not a baseline or framework version. My canonical KOA folder is <KOA_FOLDER_PATH> (folder
-   name <KOA_FOLDER_NAME>). Choose the KOA baseline by its role and exact SHA-256 <PACKAGE_SHA256>, never by file
-   name, version or date. If the folder cannot be opened, look for the exact folder name under <PARENT_FOLDER>; never
-   use another folder with the same name or an unverified package. If access is denied, tell me and do not claim you
-   read it. Before any KOA task, identify the baseline, scope, stage, gates and evidence needed; treat missing
-   evidence as not passed and keep confirmed facts, candidates, assumptions, open items and blockers apart.
-   ```
-
-   `<KOA_FOLDER_PATH>` is the SharePoint or OneDrive path from step 4 above, `<PACKAGE_SHA256>` the SHA-256 of the KOA
-   ZIP that your reviewers use as the baseline, and `<PARENT_FOLDER>` the library or folder that holds it.
-2. Copilot shows **Memory updated** when it saves the memory.
-3. Check it: ask Copilot Chat "What do you remember about KOA?", or open **... Settings and more** > **Chat settings** >
-   **Personalization** > **Manage saved memories**. Delete and send the prompt again when the folder or hash changes.
-
-If **Saved memories** is off and you cannot turn it on, your admin has turned off *Enhanced personalization* for the
-tenant; that is the admin's decision. Use the agent, or paste the same text at the start of a chat when you need it.
-Microsoft's pages: [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
-and [memory controls for admins](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
-
-## 4. Path A: Agents Toolkit
-
-### 4.1 Configure
+#### 2.4.1 Configure
 
 ```bash
 cp env/.env.dev.sample env/.env.dev
@@ -101,7 +173,7 @@ Edit `env/.env.dev`:
 
 | Variable | Value |
 |---|---|
-| `KOA_KNOWLEDGE_URL` | The path from step 3 |
+| `KOA_KNOWLEDGE_URL` | The path from section 2.3 |
 | `KOA_REPO_URL` | This repo's GitHub address (used for the developer links in the app) |
 | `AGENT_SCOPE` | `shared` (default): people you share the link with can add the agent |
 | `TEAMS_APP_ID` | Leave empty; provisioning fills it |
@@ -109,7 +181,7 @@ Edit `env/.env.dev`:
 To add more SharePoint locations (for example a project site), add more `items_by_url` entries in
 `appPackage/declarativeAgent.json`, each with its own variable.
 
-### 4.2 Check, then provision
+#### 2.4.2 Check, then provision
 
 ```bash
 export TEAMSFX_AGENT_SKILLS=true      # Windows PowerShell: $env:TEAMSFX_AGENT_SKILLS="true"
@@ -124,7 +196,7 @@ In VS Code: set `TEAMSFX_AGENT_SKILLS=true` before starting VS Code (restart it 
 Provisioning registers the app in your tenant, builds `appPackage/build/appPackage.dev.zip`, validates it and installs
 the agent for you. It writes the app ids into `env/.env.dev`.
 
-## 5. Path B: Agent Builder
+### 2.5 B2: Agent Builder
 
 Agent Builder in Microsoft 365 Copilot can hold the same agent without Agents Toolkit.
 
@@ -133,13 +205,13 @@ Agent Builder in Microsoft 365 Copilot can hold the same agent without Agents To
 2. In Microsoft 365 Copilot open **Agents & Skills** > **New agent**, then the **Configure** tab.
 3. Give it the name and description from `appPackage/declarativeAgent.json`, and paste `appPackage/instruction.txt`
    as its instructions.
-4. Add the SharePoint location from section 3 as knowledge.
+4. Add the SharePoint location from section 2.3 as knowledge.
 5. Under **Skills** > **Add**, upload each ZIP from `build/skills/`.
-6. Test on the **Try it** tab as in sections 6 and 7.
+6. Test on the **Try it** tab as in sections 2.6 and 2.7.
 
 An agent made this way lives in your tenant, not in this repo: repeat the steps after you change the repo.
 
-## 6. First prompts
+### 2.6 First prompts
 
 1. Open https://m365.cloud.microsoft/chat.
 2. Open the agent list next to **New chat** and pick **KOA Assistant**.
@@ -151,21 +223,21 @@ Record what you tried and the results. Until then, the agent's behaviour in your
 
 Ready-to-copy templates for every use case: [docs/usage.md](usage.md#prompt-templates).
 
-## 7. Check that the skills loaded
+### 2.7 Check that the skills loaded
 
 Ask the agent: "List the KOA skills you have." It should name koa-intake, koa-resolve, koa-evidence, koa-gates,
 koa-review, koa-stages, koa-change and koa-reference. Then ask "Check S01 for this request: ..." and see that the
 answer uses the S01 checklist (lines S01-C01 to S01-C06). If the skills are missing, provision again with
-`TEAMSFX_AGENT_SKILLS=true` set, or use Agent Builder (path B).
+`TEAMSFX_AGENT_SKILLS=true` set, or use Agent Builder (B2).
 
-## 8. Share or publish
+### 2.8 Share or publish
 
 - **Share with a few people**: with `AGENT_SCOPE=shared`, provisioning gives a share link (`SHARE_LINK` in
   `env/.env.dev`). People need a Copilot licence and read access to the KOA library.
 - **Publish to the whole organization**: `atk publish --env dev` sends the app to your tenant's catalog. A tenant admin
   then reviews and approves it in the Microsoft 365 admin center. That approval is the admin's decision.
 
-## 9. Update
+### 2.9 Update
 
 1. Change files in a branch and open a pull request; CI runs `tools/check_package.py`.
 2. After merge, raise `version` in `appPackage/manifest.json` and `koa/spec/koa.yaml` together (the checks need them
@@ -173,7 +245,7 @@ answer uses the S01 checklist (lines S01-C01 to S01-C06). If the skills are miss
    package.
 3. Run `atk provision --env dev` again.
 
-## 10. Remove the agent
+### 2.10 Remove the agent
 
 - For yourself: remove it from your agent list in Microsoft 365 Copilot.
 - Published to the organization: a tenant admin removes or blocks the app in the Microsoft 365 admin center.
@@ -184,8 +256,11 @@ answer uses the S01 checklist (lines S01-C01 to S01-C06). If the skills are miss
 
 | Problem | Check |
 |---|---|
+| A: Copilot does not show **Memory updated** | Saved memories is off: check **Chat settings** > **Personalization**, or ask your admin |
+| A: Answers ignore KOA | Check the three saved memories; add "Apply KOA" to the prompt; Copilot decides when memory applies |
+| A: Copilot cannot open the KOA folder | Path in prompt 3, your access to the folder, and whether the files are unzipped |
 | Provisioning fails with an upload or permission error | Custom app upload is off in the tenant: ask the admin |
-| The agent has no skills | `TEAMSFX_AGENT_SKILLS=true` was not set when the CLI or VS Code started |
-| `Missing environment variables 'KOA_KNOWLEDGE_URL'` | Set it in `env/.env.dev` |
-| Answers do not cite KOA files | Path in `KOA_KNOWLEDGE_URL`, the user's read access, and whether the files are unzipped and searchable |
-| Answers use general knowledge | `discourage_model_knowledge` is on; if it still happens, note the prompt and open an issue |
+| B: The agent has no skills | `TEAMSFX_AGENT_SKILLS=true` was not set when the CLI or VS Code started |
+| B: `Missing environment variables 'KOA_KNOWLEDGE_URL'` | Set it in `env/.env.dev` |
+| B: Answers do not cite KOA files | Path in `KOA_KNOWLEDGE_URL`, the user's read access, and whether the files are unzipped and searchable |
+| B: Answers use general knowledge | `discourage_model_knowledge` is on; if it still happens, note the prompt and open an issue |

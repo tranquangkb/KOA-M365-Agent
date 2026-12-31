@@ -2,10 +2,122 @@
 
 Về [README](../../README.vi.md). [English](../setup.md)
 
-Có hai cách thiết lập: **cách A**, Microsoft 365 Agents Toolkit (gói app trong repo này, cho admin và developer), hoặc
-**cách B**, Agent Builder ngay trong Microsoft 365 Copilot (không cần cài công cụ). Bước 1-3 dùng cho cả hai.
+Có hai cách dùng KOA trong Microsoft 365 Copilot:
 
-## 1. Cần gì
+| | A. Copilot Chat + memory (cách chính) | B. Agent KOA Assistant (tùy chọn) |
+|---|---|---|
+| KOA có mặt ở đâu | Mọi phiên Copilot Chat | Chỉ khi chọn agent hoặc @mention nó |
+| Thiết lập | Tải KOA lên OneDrive, lưu ba prompt memory | Cài gói app trong repo này, hoặc dựng bằng Agent Builder |
+| Cần admin | Không, nếu tenant đang bật memory | Có: cho upload custom app hoặc cho dùng agent có skill |
+| Mức chặt chẽ | Memory ngắn, Copilot tự quyết lúc nào dùng | Đủ chỉ dẫn, khung trả lời, checklist stage và gate mỗi lần |
+
+Phần lớn người dùng bắt đầu với cách A, rồi thêm cách B cho việc quan trọng cần đủ khung và gate.
+
+## 1. Cách A: Copilot Chat + memory (cách chính)
+
+KOA nằm ở hai chỗ: các file KOA trong OneDrive của bạn, và ba memory ngắn cho Copilot biết cách dùng chúng. Memory đã
+lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi nào bạn chat. Không cần cài gì vào tenant.
+
+### 1.1 Cần gì
+
+- Microsoft 365 Copilot Chat, đăng nhập bằng tài khoản công việc.
+- **Saved memories** đang bật: **... Settings and more** > **Chat settings** > **Personalization**. Nếu không bật
+  được, admin đã tắt *Enhanced personalization* cho tenant; đó là quyết định của admin. Khi đó dùng cách B, hoặc dán
+  ba prompt vào đầu cuộc chat khi cần.
+- Gói KOA (ZIP) và SHA-256 của nó, cùng Python 3.10+ để chạy công cụ làm sạch.
+
+### 1.2 Đưa KOA lên OneDrive
+
+1. Chỉ chép phần lõi KOA chung, không bao giờ chép hồ sơ dự án hay tài liệu khách hàng:
+
+   ```bash
+   python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
+   ```
+
+   `my-terms.txt` là danh sách riêng của bạn, mỗi dòng một từ: tên dự án, tên khách hàng và công ty, tên máy chủ nội bộ.
+   Không đưa file này vào git. Công cụ chỉ chép `00_COS_Core` và bỏ mọi file có nhắc một từ trong danh sách hoặc có địa
+   chỉ email. Công cụ cũng thêm hợp đồng trả lời KOA,
+   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: quy tắc vận hành và khung
+   trả lời (dòng đầu, các phần cuối bài, kiểm ngày, rủi ro bảo mật). Prompt 3 bên dưới bảo Copilot làm theo file này,
+   nên Copilot Chat trả lời cùng khung với agent.
+2. Tải thư mục công cụ tạo ra lên OneDrive (SharePoint cá nhân), ví dụ `Documents/KOA_core`. Copilot không đọc bên
+   trong ZIP, nên hãy tải các file lên.
+3. Để file ZIP gốc và SHA-256 của nó cạnh thư mục; hash đó giúp Copilot nhận đúng baseline.
+4. Chép đường dẫn thư mục: trong OneDrive, chọn thư mục > **Details** > **Path**.
+
+### 1.3 Lưu KOA vào memory của Copilot
+
+Gửi từng prompt dưới đây thành một tin nhắn riêng trong Copilot Chat. Điền chỗ trống trước: `<KOA_FOLDER_PATH>` và
+`<KOA_FOLDER_NAME>` lấy từ bước 1.2, `<PARENT_FOLDER>` là thư mục chứa nó (ví dụ `Documents`), `<PACKAGE_SHA256>` là
+SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câu đó nếu không có). Prompt viết bằng tiếng Anh
+để khớp các mã của KOA; bạn có thể dịch. Không đưa mật khẩu, tên khách hàng hay nội dung mật vào.
+
+   **Prompt 1: tên gọi và authority**
+
+   ```text
+   Remember: KOA (Knowledge Orchestration & Assurance Framework) is my standard working framework for discovery,
+   analysis, migration, architecture, proposals, Q&A and project artifacts. KOA is the current execution authority and
+   replaces COS. COS rules and decisions stay valid unless KOA supersedes them, but COS is only a read-only historical
+   baseline, used when I ask for comparison, regression, replay, audit, version check or lineage review. KORA was a
+   temporary name: it is not a baseline, authority, predecessor or framework version.
+   ```
+
+   **Prompt 2: cách làm việc**
+
+   ```text
+   Remember how I apply KOA: before any task, identify the baseline, controlled delta, lifecycle phase P00-P15, stage
+   S00-S15, intent, scope, evidence class, output contract and gates. Keep short requests short and never widen scope.
+   For important work run Context, Discover, Analyze, Challenge, Generate, Independent Review, Final QA. A material
+   change goes Decision/CR, Business Rule, Flow, API, Data, Source, Test, Evidence; mark impacted artifacts stale.
+   While mandatory inputs are OPEN or HOLD, produce only labelled CANDIDATE drafts; silence is not confirmation and
+   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Start important answers with tier,
+   stage, gates, baseline and status, and end with confirmed, candidates, assumptions, open items, blockers, evidence
+   and next steps. Compare dates with today and flag passed deadlines. Architecture answers include security risks.
+   ```
+
+   **Prompt 3: KOA nằm ở đâu**
+
+   ```text
+   Remember where my KOA files are: the canonical KOA repository is the folder <KOA_FOLDER_NAME> at <KOA_FOLDER_PATH>
+   in my OneDrive. Choose the KOA baseline by its role and exact SHA-256 <PACKAGE_SHA256>, never by file name, version
+   or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
+   under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
+   tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. COS material, if I keep any, is at
+   <COS_FOLDER_PATH> and is never a fallback.
+   ```
+Microsoft không công bố giới hạn độ dài memory, nhưng Copilot có thể rút gọn hoặc gộp memory dài. Giữ mỗi prompt như
+trên hoặc ngắn hơn, gửi từng cái một, và kiểm tra mỗi memory được lưu đủ (bước 1.4).
+
+### 1.4 Kiểm tra memory
+
+1. Sau mỗi prompt Copilot hiện **Memory updated**.
+2. Hỏi "Bạn nhớ gì về KOA?" Câu trả lời phải nêu KOA là authority, COS chỉ là lịch sử, KORA không phải baseline, các
+   quy tắc vận hành, thư mục KOA và hợp đồng trả lời. Sau đó hỏi "Mở KOA_RESPONSE_CONTRACT.md và liệt kê các phần" để
+   kiểm tra Copilot đọc được file.
+3. Hoặc mở **... Settings and more** > **Chat settings** > **Personalization** > **Manage saved memories** và đọc ba
+   mục. Nếu một mục bị cắt hoặc gộp sai, xóa nó rồi gửi lại prompt.
+
+### 1.5 Dùng
+
+Hỏi trong bất kỳ phiên Copilot Chat nào. Nêu dự án, phiên bản và phạm vi, và dùng prompt template trong
+[hướng dẫn sử dụng](su-dung.md#prompt-template). Copilot tự quyết lúc nào dùng memory, nên khi câu trả lời thiếu khung
+hoặc gate, thêm "Apply KOA" vào câu hỏi.
+
+### 1.6 Cập nhật hoặc gỡ
+
+Khi thư mục hoặc hash của gói đổi, xóa memory cũ rồi gửi lại prompt 3. Khi repo này đổi hợp đồng trả lời (xem
+CHANGELOG), tải `koa/contract/KOA_RESPONSE_CONTRACT.md` mới đè lên bản trong thư mục KOA của bạn. Muốn thôi dùng KOA trong Copilot Chat, xóa ba
+memory ở **Manage saved memories**. Trang của Microsoft:
+[Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
+và [điều khiển memory cho admin](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
+
+## 2. Cách B: Agent KOA Assistant (tùy chọn)
+
+Dùng cách này khi muốn quy tắc KOA nằm cố định trong một agent. Agent chỉ chạy khi bạn chọn **KOA Assistant**
+hoặc @mention nó.
+
+### 2.1 Cần gì cho agent
 
 | Cần | Ai làm | Ghi chú |
 |---|---|---|
@@ -17,79 +129,38 @@ Có hai cách thiết lập: **cách A**, Microsoft 365 Agents Toolkit (gói app
 
 Không đưa dữ liệu công ty hay khách hàng vào repo này. Đường dẫn SharePoint nằm trong `env/.env.dev`, file mà git bỏ qua.
 
-## 2. Kiểm tra tenant và admin
+### 2.2 Kiểm tra tenant và admin
 
 Nhờ admin Microsoft 365 xác nhận các mục sau trước khi bắt đầu. Mỗi mục là quyết định của admin.
 
 | Kiểm tra | Vì sao |
 |---|---|
-| Bạn được phép upload custom app (cách A) | Provision bằng Agents Toolkit đăng ký và cài một custom app |
+| Bạn được phép upload custom app (B1) | Provision bằng Agents Toolkit đăng ký và cài một custom app |
 | Người dùng có Microsoft 365 Copilot, hoặc Copilot Chat được phép dùng agent | Người dùng Copilot Chat có ít tính năng hơn; một số tính năng cần license Copilot |
-| Agent có skill được phép dùng | Skill là tính năng mới (manifest declarative agent v1.9). Nếu tenant dùng Microsoft Purview Information Barriers, admin vẫn triển khai được agent có skill, nhưng người dùng không tự thêm skill vào agent họ tạo (cách B) |
+| Agent có skill được phép dùng | Skill là tính năng mới (manifest declarative agent v1.9). Nếu tenant dùng Microsoft Purview Information Barriers, admin vẫn triển khai được agent có skill, nhưng người dùng không tự thêm skill vào agent họ tạo (B2) |
 | Code Interpreter được phép dùng | Agent dùng nó để tính hash file bạn tải lên |
 | Ai được publish cho cả tổ chức | Publish đưa app vào catalog của tenant và admin duyệt |
 | Agent được đọc vị trí SharePoint nào | Agent chỉ đọc vị trí đó, với quyền của người đang đăng nhập |
 
 Tenant Microsoft 365 Government không publish agent được qua Agents Toolkit.
 
-## 3. Chọn vị trí SharePoint mà agent được đọc
+### 2.3 Chọn vị trí SharePoint mà agent được đọc
 
 Agent đã mang sẵn phương pháp KOA: workflow, chat router, schema và template của packet, registry phase và gate của
 module được chép từ gói KOA vào skill `koa-reference`. SharePoint dùng cho những gì thay đổi: tài liệu dự án của
 bạn, và nếu muốn, chính phần lõi KOA.
 
-1. Chọn một thư viện hoặc thư mục (ví dụ site "KOA" với thư mục `KOA_core`). Cấp quyền đọc cho người sẽ dùng
-   agent. Agent chỉ thấy những gì từng người mở được.
-2. Nếu đưa lõi KOA lên đó, chỉ chép phần lõi chung, không bao giờ chép hồ sơ dự án hay tài liệu khách hàng:
-
-   ```bash
-   python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
-   ```
-
-   `my-terms.txt` là danh sách riêng của bạn, mỗi dòng một từ: tên dự án, tên khách hàng và công ty, tên máy chủ nội bộ.
-   Không đưa file này vào git. Công cụ chỉ chép `00_COS_Core` và bỏ mọi file có nhắc một từ trong danh sách hoặc có địa
-   chỉ email; tải lên thư mục mà công cụ tạo ra. Copilot không đọc bên trong ZIP, nên hãy tải các file lên.
-3. Để file ZIP gốc và file SHA-256 sidecar ở nơi reviewer truy cập được; đó là baseline mà các review tham chiếu.
-4. Chép đường dẫn đầy đủ của thư mục: trong SharePoint, chuột phải thư mục > **Details** > **Path**.
+1. Dùng thư mục KOA ở bước 1.2, hoặc một thư viện dùng chung nếu nhiều người dùng agent (làm sạch cùng cách bằng
+   `tools/clean_core.py`). Cấp quyền đọc cho người sẽ dùng agent; agent chỉ thấy những gì từng người mở được. Tài liệu
+   dự án để cùng chỗ hoặc ở một site dự án.
+2. Chép đường dẫn đầy đủ của thư mục: trong SharePoint hoặc OneDrive, chọn thư mục > **Details** > **Path**.
 
 Agent chỉ được giao đúng vị trí này. Nếu không có vị trí, agent sẽ tìm trong mọi thứ người dùng mở được trên OneDrive
 và SharePoint, nên `tools/check_package.py` báo lỗi khi thiếu.
 
-### 3.1 Lưu KOA vào memory của Copilot (không bắt buộc)
+### 2.4 B1: Agents Toolkit
 
-Agent đã mang KOA trong chỉ dẫn và skill của nó, nên không cần bước này agent vẫn chạy. Lưu KOA vào memory giúp
-Copilot Chat nhận ra KOA cả trong các cuộc chat thường. Memory là của từng người dùng: ai muốn thì tự gửi prompt cho
-mình. Microsoft không ghi rõ agent có đọc memory đã lưu hay không, nên đừng dựa vào memory cho các quy tắc của agent.
-
-1. Điền các chỗ trống rồi gửi prompt dưới đây trong Microsoft 365 Copilot Chat. Có thể sửa câu chữ, nhưng chỉ ghi cách
-   bạn làm việc; không đưa mật khẩu, tên khách hàng hay thông tin mật vào.
-
-   ```text
-   Hãy nhớ cách tôi làm việc: KOA (Knowledge Orchestration & Assurance Framework) là framework chuẩn của tôi cho
-   khảo sát, phân tích, kiến trúc, đề xuất và tài liệu dự án. KOA là authority mặc định cho việc mới. COS chỉ là
-   baseline lịch sử, chỉ dùng khi tôi yêu cầu so sánh, regression, replay, audit hoặc lineage review. KORA chỉ là tên
-   tạm, không phải baseline hay phiên bản framework. Thư mục KOA canonical của tôi là <KOA_FOLDER_PATH> (tên thư mục
-   <KOA_FOLDER_NAME>). Chọn baseline KOA theo vai trò và đúng SHA-256 <PACKAGE_SHA256>, không theo tên file, phiên bản
-   hay ngày. Nếu không mở được thư mục, tìm đúng tên thư mục trong <PARENT_FOLDER>; không dùng thư mục khác trùng tên
-   hay gói chưa kiểm hash. Nếu bị từ chối quyền truy cập, hãy báo tôi và không nói là đã đọc. Trước mỗi việc KOA, xác
-   định baseline, phạm vi, stage, gate và bằng chứng cần có; thiếu bằng chứng thì chưa đạt; tách riêng điều đã xác
-   nhận, candidate, giả định, mục mở và blocker.
-   ```
-
-   `<KOA_FOLDER_PATH>` là đường dẫn SharePoint hoặc OneDrive ở bước 4 bên trên, `<PACKAGE_SHA256>` là SHA-256 của file
-   ZIP KOA mà reviewer dùng làm baseline, `<PARENT_FOLDER>` là thư viện hoặc thư mục chứa nó.
-2. Copilot hiện **Memory updated** khi đã lưu.
-3. Kiểm tra: hỏi Copilot Chat "Bạn nhớ gì về KOA?", hoặc mở **... Settings and more** > **Chat settings** >
-   **Personalization** > **Manage saved memories**. Khi thư mục hoặc hash đổi, xóa memory cũ rồi gửi lại prompt.
-
-Nếu **Saved memories** đang tắt và bạn không bật được, admin đã tắt *Enhanced personalization* cho tenant; đó là quyết
-định của admin. Khi đó cứ dùng agent, hoặc dán đoạn trên vào đầu cuộc chat khi cần. Trang của Microsoft:
-[Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
-và [điều khiển memory cho admin](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
-
-## 4. Cách A: Agents Toolkit
-
-### 4.1 Cấu hình
+#### 2.4.1 Cấu hình
 
 ```bash
 cp env/.env.dev.sample env/.env.dev
@@ -99,7 +170,7 @@ Sửa `env/.env.dev`:
 
 | Biến | Giá trị |
 |---|---|
-| `KOA_KNOWLEDGE_URL` | Đường dẫn ở bước 3 |
+| `KOA_KNOWLEDGE_URL` | Đường dẫn ở mục 2.3 |
 | `KOA_REPO_URL` | Địa chỉ GitHub của repo này (dùng cho link nhà phát triển trong app) |
 | `AGENT_SCOPE` | `shared` (mặc định): ai có link chia sẻ thì thêm được agent |
 | `TEAMS_APP_ID` | Để trống; provision tự điền |
@@ -107,7 +178,7 @@ Sửa `env/.env.dev`:
 Muốn thêm vị trí SharePoint khác (ví dụ site dự án), thêm mục `items_by_url` trong `appPackage/declarativeAgent.json`,
 mỗi mục một biến riêng.
 
-### 4.2 Kiểm tra rồi provision
+#### 2.4.2 Kiểm tra rồi provision
 
 ```bash
 export TEAMSFX_AGENT_SKILLS=true      # Windows PowerShell: $env:TEAMSFX_AGENT_SKILLS="true"
@@ -122,7 +193,7 @@ rồi chọn **Lifecycle > Provision**.
 Provision đăng ký app trong tenant, tạo `appPackage/build/appPackage.dev.zip`, kiểm tra và cài agent cho bạn. Các ID
 của app được ghi vào `env/.env.dev`.
 
-## 5. Cách B: Agent Builder
+### 2.5 B2: Agent Builder
 
 Agent Builder trong Microsoft 365 Copilot dựng được cùng agent này mà không cần Agents Toolkit.
 
@@ -131,13 +202,13 @@ Agent Builder trong Microsoft 365 Copilot dựng được cùng agent này mà k
 2. Trong Microsoft 365 Copilot mở **Agents & Skills** > **New agent**, rồi tab **Configure**.
 3. Đặt tên và mô tả theo `appPackage/declarativeAgent.json`, và dán nội dung `appPackage/instruction.txt` vào phần
    chỉ dẫn (instructions).
-4. Thêm vị trí SharePoint ở mục 3 làm knowledge.
+4. Thêm vị trí SharePoint ở mục 2.3 làm knowledge.
 5. Ở **Skills** > **Add**, tải lên từng file ZIP trong `build/skills/`.
-6. Thử ở tab **Try it** như mục 6 và 7.
+6. Thử ở tab **Try it** như mục 2.6 và 2.7.
 
 Agent dựng theo cách này nằm trong tenant của bạn, không gắn với repo: khi sửa repo, làm lại các bước trên.
 
-## 6. Câu hỏi đầu tiên
+### 2.6 Câu hỏi đầu tiên
 
 1. Mở https://m365.cloud.microsoft/chat.
 2. Mở danh sách agent cạnh **New chat** và chọn **KOA Assistant**.
@@ -149,28 +220,28 @@ Ghi lại đã thử gì và kết quả. Trước khi thử, hành vi của age
 
 Template sẵn để chép cho từng use case: [docs/vi/su-dung.md](su-dung.md#prompt-template).
 
-## 7. Kiểm skill đã được nạp
+### 2.7 Kiểm skill đã được nạp
 
 Hỏi agent: "List the KOA skills you have." Agent phải nêu koa-intake, koa-resolve, koa-evidence, koa-gates,
 koa-review, koa-stages, koa-change và koa-reference. Sau đó hỏi "Kiểm S01 cho yêu cầu này: ..." và xem câu trả lời có
 dùng checklist S01 (các dòng S01-C01 đến S01-C06) không. Nếu thiếu skill, provision lại khi đã đặt
-`TEAMSFX_AGENT_SKILLS=true`, hoặc dùng Agent Builder (cách B).
+`TEAMSFX_AGENT_SKILLS=true`, hoặc dùng Agent Builder (B2).
 
-## 8. Chia sẻ hoặc publish
+### 2.8 Chia sẻ hoặc publish
 
 - **Chia sẻ cho vài người**: với `AGENT_SCOPE=shared`, provision cho một link chia sẻ (`SHARE_LINK` trong
   `env/.env.dev`). Người nhận cần license Copilot và quyền đọc thư viện KOA.
 - **Publish cho cả tổ chức**: `atk publish --env dev` gửi app vào catalog của tenant. Admin tenant xem và duyệt trong
   Microsoft 365 admin center. Duyệt hay không là quyết định của admin.
 
-## 9. Cập nhật
+### 2.9 Cập nhật
 
 1. Sửa trong một nhánh và mở pull request; CI chạy `tools/check_package.py`.
 2. Sau khi merge, tăng `version` trong `appPackage/manifest.json` và `koa/spec/koa.yaml` cùng lúc (kiểm tra yêu cầu
    hai số này khớp nhau) và thêm mục CHANGELOG. Khi gói KOA đổi, cập nhật `koa/spec/` và các file trong `skills/koa-reference/core/` theo gói mới.
 3. Chạy lại `atk provision --env dev`.
 
-## 10. Gỡ agent
+### 2.10 Gỡ agent
 
 - Cho riêng bạn: gỡ agent khỏi danh sách agent trong Microsoft 365 Copilot.
 - Đã publish cho tổ chức: admin tenant gỡ hoặc chặn app trong Microsoft 365 admin center.
@@ -181,8 +252,11 @@ dùng checklist S01 (các dòng S01-C01 đến S01-C06) không. Nếu thiếu sk
 
 | Hiện tượng | Kiểm tra |
 |---|---|
-| Provision lỗi upload hoặc quyền | Tenant tắt upload custom app: hỏi admin |
-| Agent không có skill | Chưa đặt `TEAMSFX_AGENT_SKILLS=true` khi mở CLI hoặc VS Code |
-| `Missing environment variables 'KOA_KNOWLEDGE_URL'` | Điền biến này trong `env/.env.dev` |
-| Câu trả lời không trích file KOA | Đường dẫn `KOA_KNOWLEDGE_URL`, quyền đọc của người dùng, file đã giải nén và tìm được chưa |
-| Câu trả lời dùng kiến thức chung | `discourage_model_knowledge` đã bật; nếu vẫn bị, ghi lại câu hỏi và mở issue |
+| A: Copilot không hiện **Memory updated** | Saved memories đang tắt: xem **Chat settings** > **Personalization**, hoặc hỏi admin |
+| A: Câu trả lời bỏ qua KOA | Kiểm ba memory đã lưu; thêm "Apply KOA" vào câu hỏi; Copilot tự quyết lúc nào dùng memory |
+| A: Copilot không mở được thư mục KOA | Đường dẫn trong prompt 3, quyền của bạn với thư mục, file đã giải nén chưa |
+| B: Provision lỗi upload hoặc quyền | Tenant tắt upload custom app: hỏi admin |
+| B: Agent không có skill | Chưa đặt `TEAMSFX_AGENT_SKILLS=true` khi mở CLI hoặc VS Code |
+| B: `Missing environment variables 'KOA_KNOWLEDGE_URL'` | Điền biến này trong `env/.env.dev` |
+| B: Câu trả lời không trích file KOA | Đường dẫn `KOA_KNOWLEDGE_URL`, quyền đọc của người dùng, file đã giải nén và tìm được chưa |
+| B: Câu trả lời dùng kiến thức chung | `discourage_model_knowledge` đã bật; nếu vẫn bị, ghi lại câu hỏi và mở issue |

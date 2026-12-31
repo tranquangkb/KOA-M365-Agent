@@ -110,6 +110,13 @@ def main() -> int:
     agents = manifest.get("copilotAgents", {}).get("declarativeAgents", [])
     check(len(agents) == 1 and agents[0].get("file") == "declarativeAgent.json", "app manifest points to declarativeAgent.json")
 
+    # The KOA response contract (for Copilot Chat via the cleaned KOA folder) matches the koa-intake skill
+    contract = (ROOT / "koa" / "contract" / "KOA_RESPONSE_CONTRACT.md").read_text(encoding="utf-8")
+    intake = (APP / "skills" / "koa-intake" / "SKILL.md").read_text(encoding="utf-8")
+    c_body = contract[contract.index("## Operating rules"):].rstrip("\n")
+    s_body = intake[intake.index("## Operating rules"):intake.index("## Lifecycle phase")].rstrip("\n") if "## Operating rules" in intake else ""
+    check(c_body == s_body, "KOA_RESPONSE_CONTRACT.md matches the operating rules and answer frame in koa-intake")
+
     # Skills
     skills = da.get("agent_skills", [])
     check(0 < len(skills) <= LIMITS["skills"], f"{len(skills)} skills (max {LIMITS['skills']})")

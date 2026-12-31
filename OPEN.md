@@ -15,3 +15,4 @@ Things that are not settled yet. Each stays OPEN until someone closes it with ev
 | M365-OPEN-005 | The rule reference matrix (`RULE_REFERENCE_MATRIX.csv`) is not shipped because it names projects; S07 rule resolution needs the package in SharePoint or a person. | Knowledge owner: a generic matrix |
 | M365-OPEN-006 | The agent cannot yet validate a COMPACT_V3 packet itself (a script in the skill sandbox is planned). Eval prompts use long expected answers. | Next version |
 | KIT-OPEN-001 | KOA Kit's `gates/koa-gate-map.yaml` labels modules K05-K13 differently from the package and maps the explanatory G00-G11, not the registry gates. | Pull request on KOA Kit |
+| M365-OPEN-007 | Path A: whether Copilot saves each of the three memory prompts whole and applies them consistently is not measured; Microsoft publishes no size limit for memories. | Owner, by checking saved memories and sample answers |

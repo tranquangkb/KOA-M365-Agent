@@ -2,10 +2,22 @@
 
 Back to [README](../README.md). [Tiếng Việt](vi/su-dung.md)
 
+## Where to ask
+
+- **Path A, Copilot Chat + memory:** ask in any Copilot Chat session once the three KOA memories are saved
+  ([setup 1.3](setup.md#13-save-koa-in-copilot-memory)). Copilot decides when a memory applies, so for important work
+  start the prompt with "Apply KOA" or use a template below.
+- **Path B, the agent:** pick **KOA Assistant** in the agent list, or @mention it. The answer frame, stage checklists
+  and gates below always apply there.
+
+Both paths follow the same rules: the [KOA response contract](../koa/contract/KOA_RESPONSE_CONTRACT.md) (operating
+rules and answer frame) is in the agent's koa-intake skill and, for path A, in your KOA folder, where memory prompt 3
+tells Copilot to read it.
+
 ## How a conversation goes
 
 1. You ask in plain words, in English or Vietnamese.
-2. The agent picks a **tier** and the KOA stages that tier needs:
+2. KOA picks a **tier** and the KOA stages that tier needs:
 
    | Tier | For | Stages |
    |---|---|---|
@@ -64,12 +76,13 @@ Expected: the hash computed with Code Interpreter, with the file name and size, 
 - Name the project, version and scope; the agent asks less.
 - Give run results (logs, exit codes, reviewer and hash): without them gates stay NOT_RUN.
 - When the agent says BLOCKED_CONFLICT or HOLD, the next step is a person's decision, not another prompt.
-- To have Copilot Chat recognise KOA outside the agent too, save it in your Copilot memory: [setup 3.1](setup.md#31-save-koa-in-copilot-memory-optional).
+- With path A, check now and then that the three KOA memories are still saved whole ([setup 1.4](setup.md#14-check-the-memories)).
 
 ## Prompt templates
 
 Copy a template, fill in the parts in `< >`, delete the lines you do not need. The same templates in Vietnamese are in
-[docs/vi/su-dung.md](vi/su-dung.md) and in section 15 of the KOA Operating Manual v1.5.
+[docs/vi/su-dung.md](vi/su-dung.md) and in section 14 of the [KOA operating manual](vi/manual.md). They work in
+Copilot Chat (path A) and in the agent (path B).
 
 | Id | Use case | Tier | Skill |
 |---|---|---|---|

@@ -17,7 +17,16 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
   migration or integration answer.
 - `koa-change`: change propagation Decision/CR -> Business rule -> Flow -> API -> Data -> Source -> Test -> Evidence,
   no reuse of a PASS from before a change. `koa-review`: final QA before answering.
-- Setup step 3.1: a prompt to save KOA in Microsoft 365 Copilot memory, and how to check it. Four new eval prompts.
+- Four new eval prompts.
+
+### Changed
+- Copilot Chat + memory is now the main way to use KOA (path A): upload the cleaned KOA folder to OneDrive, save three
+  memory prompts (names and authority, how to work, where KOA lives), check them, then use the prompt templates.
+  The declarative agent is path B, for work that needs the full frame and gates. README, setup, usage and the manual
+  follow that order; the agent itself is unchanged.
+- `koa/contract/KOA_RESPONSE_CONTRACT.md`: the operating rules and answer frame as one document. `tools/clean_core.py`
+  adds it to the cleaned KOA folder (`00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/`) and memory
+  prompt 3 tells Copilot Chat to follow it; `tools/check_package.py` checks it matches the `koa-intake` skill.
 
 ## [0.7.0] - Unreleased
 
