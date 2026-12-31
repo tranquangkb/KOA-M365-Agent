@@ -40,13 +40,19 @@ tenant.
 
    | Folder or file | What it holds |
    |---|---|
-   | `00_COS_Core/` | Every core file of the package, same folders and names. Words from your list are replaced with `[REDACTED_<n>]` and e-mail addresses with `[REDACTED_EMAIL]`, also inside Excel, Word and ZIP files |
-   | `<file>.md` next to each non-Markdown file | A Markdown version: tables for Excel and CSV, text by heading for Word, slides for PowerPoint, a summary and the content for JSON and YAML, the code for scripts, the contents of a ZIP. It starts with the source path and SHA-256 |
+   | `00_COS_Core/` | Every core file of the package, same folders and names, in standard formats only: Markdown, JSON and YAML. Words from your list are replaced with `[REDACTED_<n>]` and e-mail addresses with `[REDACTED_EMAIL]` |
+   | `<file>.md` for each file that is not Markdown | A Markdown version: tables for Excel and CSV, text by heading for Word, slides for PowerPoint, a summary and the content for JSON and YAML, the code for scripts, the contents of a ZIP. It starts with the source path and its SHA-256. For scripts, CSV, Excel, text, logs, ZIP and Word files the original is left out and this version holds the content |
    | `01_Active_Projects/` | Empty, with a README: add your own projects here if this location may hold them |
    | `02_Reference_Knowledge/` | Empty, with a README: add reference material the same way |
-   | `KOA_CLEAN_MANIFEST.json` | Every file in the build with size, SHA-256 and whether it was redacted, the source and Markdown pairs, and counts |
+   | `KOA_CLEAN_MANIFEST.json` | Every file in the build with size, SHA-256 and whether it was redacted, the source and Markdown pairs, the files left out as non-standard (path, type, original SHA-256, Markdown version), and counts |
 
-   **No core file is deleted by the tool.** It adds files and edits text only. When a file cannot be redacted safely
+   **Standard formats only.** The build keeps Markdown, JSON and YAML. Every other core file (scripts, CSV, Excel,
+   text, logs, ZIP, Word) is kept as its Markdown version only, so Copilot reads the folder reliably; the framework
+   owner approved this on 2026-12-31. Scripts in the Markdown version are for reading: they cannot be run from the
+   folder. Excel formulas and formatting are not kept. Your package ZIP is not changed, so the originals are still
+   there. Add `--keep-all-formats` to keep every original next to its Markdown version.
+
+   **No other core file is deleted by the tool.** It adds files and edits text only. When a file cannot be redacted safely
    (a word from your list in its name, a binary such as a PDF or image, or a damaged file), the tool leaves it out of
    this build, lists it as `PENDING_APPROVAL` in `KOA_core/clean_core_actions.json` and exits with code 2. Decide for
    each one: fix the source, or approve its deletion with a reason in a private file (`<path><TAB><reason>` per line)
@@ -54,8 +60,8 @@ tenant.
    done to it; keep it on your computer.
 
    **Why Markdown versions:** Copilot reads Markdown reliably, reads Excel and JSON less reliably, and does not read
-   inside ZIP files. The memory prompt and the response contract tell Copilot to read the `.md` version and to treat
-   the source file as authoritative.
+   inside ZIP files. The memory prompt and the response contract tell Copilot to read the `.md` version, to use it as
+   the copy of a file left out of the build, and to treat a JSON or YAML file as authoritative over its `.md` version.
 
    The tool also adds the KOA response contract,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (operating rules, output
@@ -111,9 +117,9 @@ confidential text in them.
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
    00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
-   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. For files that are not Markdown,
-   read the .md version next to them. COS material, if I keep any, is at
-   <COS_FOLDER_PATH> and is never a fallback.
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. The folder keeps only Markdown, JSON and YAML;
+   other KOA files are there as <name>.md, the copy to use. COS material, if I keep any, is at <COS_FOLDER_PATH> and
+   is never a fallback.
    ```
 Microsoft does not publish a size limit for memories, but Copilot may shorten or merge long ones. Keep each prompt as
 it is or shorter, send them one at a time, and check that each was saved whole (step 1.4).

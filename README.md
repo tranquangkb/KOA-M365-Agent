@@ -42,7 +42,8 @@ There are two ways to run it:
 
 **A. Copilot Chat + memory** (no admin needed if memory is on in your tenant):
 
-1. Build a clean KOA folder (same three root folders, projects left out) and upload it to your OneDrive:
+1. Build a clean KOA folder (same three root folders, projects left out, standard formats md, json and yaml only)
+   and upload it to your OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. In Copilot Chat, send the three memory prompts in [docs/setup.md](docs/setup.md#13-save-koa-in-copilot-memory)
    (names and authority, how to work, where KOA lives), with your folder path and package hash filled in.
@@ -79,7 +80,7 @@ KOA picks a tier from its chat router, then runs only the stages that tier needs
 **Request → COMPACT_V3 packet → sources and trace → gates selected → checklist per stage → record for the person who
 decides**
 
-Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
+Ready-to-copy prompts for thirteen use cases are in [docs/usage.md](docs/usage.md#prompt-templates).
 
 ## What's inside
 
@@ -92,7 +93,7 @@ Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#
 | KOA response contract | operating rules, output modes, writing rules, quality gate and audit frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Output templates | report brief, decision record, design note, work document; in the koa-intake skill and your KOA folder | `koa/templates/` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 86, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 87, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 

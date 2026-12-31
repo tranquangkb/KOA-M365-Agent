@@ -2,9 +2,11 @@
 """Build a clean KOA folder from a KOA package ZIP, for your OneDrive or SharePoint (Copilot Chat or the agent).
 
   python tools/clean_core.py KOA.zip OUT_DIR --terms my-terms.txt [--approved-deletions approved.txt]
+                             [--keep-all-formats]
 
-Rule: every file in 00_COS_Core is kept. The tool may add files and edit text; it never deletes a core file on its
-own. Deleting one needs the owner's approval with a reason.
+Rule: every file in 00_COS_Core is kept, as itself or as its Markdown version. The tool may add files and edit text;
+it never deletes a core file on its own. Deleting one needs the owner's approval with a reason. One deletion is
+approved by the framework owner (2026-12-31) and is the default: standard formats only (see below).
 
 - 00_COS_Core: every file is copied with the same folders and name. Text that matches a term from --terms (one term
   per line, case ignored) or an e-mail address is replaced in place with [REDACTED_<n>] (n = the term's line in the
@@ -16,13 +18,19 @@ own. Deleting one needs the owner's approval with a reason.
   text that still matches after redaction) is not written. It is listed as PENDING_APPROVAL in
   OUT_DIR/clean_core_actions.json and the tool exits with code 2. Decide for each one: fix the source, or approve its
   deletion by adding a line "<path><TAB><reason>" to an approvals file and running again with --approved-deletions.
+- Standard formats only (default): in 00_COS_Core the build keeps Markdown, JSON and YAML files. Every other core file
+  (scripts, CSV, Excel, text, logs, ZIP, Word and so on) is replaced by its Markdown version <file>.md, which then
+  holds the content; the original is left out of the build. Reason, approved by the framework owner on 2026-12-31:
+  keep only standard formats so Copilot reads them reliably. Each one is listed in KOA_CLEAN_MANIFEST.json under
+  removed_non_standard with its path, type, original SHA-256 (as in the package manifest) and its Markdown version.
+  A file whose Markdown version could not be made is kept as it is. --keep-all-formats keeps every original as well.
 - Adds the KOA response contract (koa/contract/KOA_RESPONSE_CONTRACT.md in this repo) to
   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/, and the four output document templates
   (koa/templates/*.md) to 00_COS_Core/11_Artifact_Contracts_Templates/output_templates/. These are new files.
 - Keeps the package's three root folders: 01_Active_Projects and 02_Reference_Knowledge are created empty with a
   README.md each, for your own projects and reference material. Their package content is never copied.
 - Writes KOA_CLEAN_MANIFEST.json next to the three folders: every file in the build with size, SHA-256 and whether it
-  was redacted, plus counts.
+  was redacted, the files left out as non-standard, plus counts.
 - Writes OUT_DIR/clean_core_actions.json (the action for every core file, with paths: keep it on your computer, it can
   name private things) and OUT_DIR/clean_core_report.json (counts only).
 The ZIP itself is not changed. Nothing in the ZIP is run.
@@ -49,6 +57,9 @@ ARCHIVES = (".xlsx", ".xlsm", ".docx", ".docm", ".pptx", ".pptm", ".zip")
 TERM_MARK, EMAIL_MARK = "[REDACTED_{}]", "[REDACTED_EMAIL]"
 # Inside Excel files the marks have no brackets: Excel does not allow [ ] in sheet names.
 XL_MARKS = ("REDACTED_{}", "REDACTED_EMAIL")
+STANDARD = (".md", ".json", ".yaml", ".yml")
+STANDARD_REASON = ("Standard formats only (md, json, yaml) so Copilot reads the KOA folder reliably; the content is in "
+                   "the Markdown version. Approved by the framework owner on 2026-12-31.")
 SHEET_BAD = re.compile(r"[\[\]:*?/\\]")
 
 ROOTS_README = {
@@ -381,14 +392,20 @@ def convert(data: bytes, name: str, depth: int = 0) -> str:
     return fenced(text, FENCE_LANG.get(ext, "text"))
 
 
-def markdown_version(data: bytes, rel: str, redacted: bool) -> str:
+def markdown_version(data: bytes, rel: str, redacted: bool, kept: bool = True, package_sha: str = "") -> str:
     ext = pathlib.PurePosixPath(rel).suffix.lower()
     body = convert(data, rel)
     head = [f"# {pathlib.PurePosixPath(rel).name}", "",
-            f"- Source: `{rel}` (kept next to this file)",
-            f"- Type: {TYPE_NAME.get(ext, (ext[1:].upper() + ' file') if ext else 'file without extension')}",
+            f"- Type: {TYPE_NAME.get(ext, (ext[1:].upper() + ' file') if ext else 'file without extension')}"]
+    if kept:
+        head = head[:2] + [f"- Source: `{rel}` (kept next to this file)"] + head[2:] + [
             f"- SHA-256 of the source in this build: `{hashlib.sha256(data).hexdigest()}`",
             "- Converted to Markdown by tools/clean_core.py so Copilot can read it; the source file is authoritative."]
+    else:
+        head = head[:2] + [f"- Source: `{rel}` in the KOA package (left out of this build: standard formats only)"] + \
+            head[2:] + [f"- SHA-256 of the source in the package: `{package_sha}`",
+                        "- Converted to Markdown by tools/clean_core.py; this file is the copy of the source to use. "
+                        "Check a value in the package ZIP when it matters."]
     if redacted:
         head.append("- The source had private terms or e-mail addresses replaced with REDACTED marks in this build.")
     return "\n".join(head) + "\n\n" + body
@@ -414,6 +431,8 @@ def main() -> int:
     ap.add_argument("--terms", required=True, help="private file, one term per line")
     ap.add_argument("--approved-deletions",
                     help="private file: <core path><TAB><reason>, one per line, approved by the owner")
+    ap.add_argument("--keep-all-formats", action="store_true",
+                    help="keep every original core file next to its Markdown version")
     a = ap.parse_args()
     terms = [t.strip() for t in pathlib.Path(a.terms).read_text(encoding="utf-8").splitlines() if t.strip()]
     approved = read_approvals(a.approved_deletions)
@@ -423,6 +442,7 @@ def main() -> int:
     core_root: tuple[str, ...] | None = None
     redacted_paths: set[str] = set()
     converted: list[dict] = []
+    removed: list[dict] = []
     with zipfile.ZipFile(a.package) as z:
         package_names = {"/".join(pathlib.PurePosixPath(n).parts[pathlib.PurePosixPath(n).parts.index("00_COS_Core"):])
                          for n in z.namelist() if "00_COS_Core" in pathlib.PurePosixPath(n).parts}
@@ -453,7 +473,8 @@ def main() -> int:
             if not rel.lower().endswith(".md"):
                 md_path = target.with_name(target.name + ".md")
                 try:
-                    text = markdown_version(new, rel, bool(n))
+                    keep = a.keep_all_formats or rel.lower().endswith(STANDARD)
+                    text = markdown_version(new, rel, bool(n), keep, hashlib.sha256(data).hexdigest())
                     if red.text_hits(text):
                         raise CannotConvert("converted text still matched a term")
                     if (rel + ".md") in package_names:
@@ -461,6 +482,15 @@ def main() -> int:
                     md_path.write_text(text, encoding="utf-8")
                     converted.append({"source": rel, "markdown": rel + ".md"})
                     entry["markdown"] = rel + ".md"
+                    if n:
+                        redacted_paths.add(rel + ".md")
+                    if not keep:
+                        target.unlink()
+                        entry["action"] = "REMOVED_NON_STANDARD"
+                        entry["reason"] = STANDARD_REASON
+                        removed.append({"path": rel, "type": pathlib.PurePosixPath(rel).suffix.lstrip(".").lower()
+                                        or "none", "sha256": hashlib.sha256(data).hexdigest(),
+                                        "size": len(data), "markdown": rel + ".md"})
                 except CannotConvert as why:
                     entry["markdown"] = f"NOT_CONVERTED: {why}"
             actions.append(entry)
@@ -480,16 +510,19 @@ def main() -> int:
         (base / root).mkdir(parents=True, exist_ok=True)
         (base / root / "README.md").write_text(text, encoding="utf-8")
     count = {k: sum(1 for x in actions if x["action"] == k)
-             for k in ("COPIED", "REDACTED", "PENDING_APPROVAL", "DELETED_WITH_APPROVAL")}
+             for k in ("COPIED", "REDACTED", "REMOVED_NON_STANDARD", "PENDING_APPROVAL", "DELETED_WITH_APPROVAL")}
     count["core_files_in_package"] = len(actions)
     count["markdown_added"] = len(converted)
     count["not_converted"] = sum(1 for x in actions if str(x.get("markdown", "")).startswith("NOT_CONVERTED"))
+    count["non_standard_kept"] = sum(1 for x in actions if x["action"] in ("COPIED", "REDACTED")
+                                     and not x["path"].lower().endswith(STANDARD))
     files = sorted(f for f in base.rglob("*") if f.is_file() and f.name != "KOA_CLEAN_MANIFEST.json")
     manifest = {
         "kind": "KOA clean build",
         "roots": ["00_COS_Core", *ROOTS_README],
         "counts": count,
         "markdown_versions": converted,
+        "removed_non_standard": {"reason": STANDARD_REASON, "files": removed} if removed else None,
         "files": [{"path": f.relative_to(base).as_posix(), "size": f.stat().st_size,
                    "sha256": hashlib.sha256(f.read_bytes()).hexdigest(),
                    **({"redacted": True} if f.relative_to(base).as_posix() in redacted_paths else {})}

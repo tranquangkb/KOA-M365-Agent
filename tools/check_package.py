@@ -136,6 +136,7 @@ def main() -> int:
               f"{f.name} is in koa-intake, named in the contract and ends with the QA line")
 
     # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
+    # keeps only md, json and yaml by default (other formats only as their Markdown version, listed in the manifest),
     # holds back what it cannot redact until an approved deletion, keeps the three root folders and writes a manifest
     import tempfile
     import zipfile
@@ -157,6 +158,7 @@ def main() -> int:
             z.writestr("PKG/00_COS_Core/README.md", "generic core")
             z.writestr("PKG/00_COS_Core/private.md", "mentions SampleCorp and " + "a" + "@" + "b.example.com")
             z.writestr("PKG/00_COS_Core/data.csv", "gate,owner\nG01,samplecorp\n")
+            z.writestr("PKG/00_COS_Core/registry.json", '{"gates": ["G01"]}')
             z.writestr("PKG/00_COS_Core/book.xlsx", xlsx.getvalue())
             z.writestr("PKG/00_COS_Core/image.png", b"\x89PNG\x00\x00samplecorp")
             z.writestr("PKG/01_Active_Projects/p/readme.md", "project data")
@@ -167,8 +169,10 @@ def main() -> int:
         base = t / "out" / "PKG"
         core = base / "00_COS_Core"
         ok1 = (first.returncode == 2 and not (core / "image.png").exists()
-               and all((core / f).exists() for f in ("README.md", "private.md", "data.csv", "book.xlsx", "data.csv.md",
-                                                       "book.xlsx.md", "image.png.md") if f != "image.png.md")
+               and all((core / f).exists() for f in ("README.md", "private.md", "registry.json", "registry.json.md",
+                                                       "data.csv.md", "book.xlsx.md"))
+               and not (core / "data.csv").exists() and not (core / "book.xlsx").exists()
+               and "left out of this build" in (core / "data.csv.md").read_text(encoding="utf-8")
                and "samplecorp" not in (core / "private.md").read_text(encoding="utf-8").lower()
                and "[REDACTED_1]" in (core / "private.md").read_text(encoding="utf-8")
                and "| G01 | [REDACTED_1] |" in (core / "data.csv.md").read_text(encoding="utf-8")
@@ -178,16 +182,33 @@ def main() -> int:
         second = subprocess.run(cmd + ["--approved-deletions", str(t / "approved.txt")], capture_output=True, text=True)
         man = json.loads((base / "KOA_CLEAN_MANIFEST.json").read_text(encoding="utf-8")) if (base / "KOA_CLEAN_MANIFEST.json").exists() else {}
         counts = man.get("counts", {})
-        ok2 = (second.returncode == 0 and counts.get("core_files_in_package") == 5 and counts.get("REDACTED") == 3
-               and counts.get("DELETED_WITH_APPROVAL") == 1 and counts.get("markdown_added") == 2
+        removed = (man.get("removed_non_standard") or {}).get("files", [])
+        csv_sha = hashlib.sha256(b"gate,owner\nG01,samplecorp\n").hexdigest()
+        ok2 = (second.returncode == 0 and counts.get("core_files_in_package") == 6 and counts.get("REDACTED") == 1
+               and counts.get("REMOVED_NON_STANDARD") == 2 and counts.get("DELETED_WITH_APPROVAL") == 1
+               and counts.get("markdown_added") == 3
+               and sorted((r["path"], r["markdown"]) for r in removed) == [
+                   ("00_COS_Core/book.xlsx", "00_COS_Core/book.xlsx.md"), ("00_COS_Core/data.csv", "00_COS_Core/data.csv.md")]
+               and any(r["path"] == "00_COS_Core/data.csv" and r["sha256"] == csv_sha and r["type"] == "csv" for r in removed)
+               and "2026-12-31" in (man.get("removed_non_standard") or {}).get("reason", "")
                and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
                and not (base / "01_Active_Projects" / "p").exists()
                and (core / "11_Artifact_Contracts_Templates" / "prompt_contracts" / "KOA_RESPONSE_CONTRACT.md").exists()
                and all((core / "11_Artifact_Contracts_Templates" / "output_templates" / n).exists() for n in TEMPLATE_NAMES))
-        check(ok1, "clean_core.py keeps every core file, redacts text, CSV and Excel in place, adds Markdown versions, "
-                   "and holds back a file it cannot redact (exit 2)")
+        third = subprocess.run(cmd[:4] + [str(t / "out3")] + cmd[5:] + ["--approved-deletions", str(t / "approved.txt"),
+                                                                        "--keep-all-formats"], capture_output=True, text=True)
+        core3 = t / "out3" / "PKG" / "00_COS_Core"
+        book_ok = False
+        if (core3 / "book.xlsx").exists():
+            with zipfile.ZipFile(core3 / "book.xlsx") as bk:
+                book_ok = bk.testzip() is None and "REDACTED_1 plan" in bk.read("xl/workbook.xml").decode("utf-8")
+        ok3 = (third.returncode == 0 and (core3 / "data.csv").exists() and (core3 / "data.csv.md").exists() and book_ok
+               and "kept next to this file" in (core3 / "data.csv.md").read_text(encoding="utf-8"))
+        check(ok1, "clean_core.py redacts text, CSV and Excel, keeps md and json, keeps CSV and Excel only as Markdown "
+                   "versions, and holds back a file it cannot redact (exit 2)")
         check(ok2, "clean_core.py drops a core file only with an approved deletion, keeps the three root folders, "
-                   "the contract, the output templates and the manifest")
+                   "the contract, the output templates and a manifest listing each non-standard file with its hash")
+        check(ok3, "clean_core.py --keep-all-formats keeps the originals (a valid redacted xlsx) next to their Markdown versions")
 
     # Skills
     skills = da.get("agent_skills", [])

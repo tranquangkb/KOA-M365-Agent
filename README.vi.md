@@ -42,7 +42,8 @@ Có hai cách chạy:
 
 **A. Copilot Chat + memory** (không cần admin nếu tenant đang bật memory):
 
-1. Build thư mục KOA sạch (giữ ba thư mục gốc, bỏ dự án) và tải lên OneDrive:
+1. Build thư mục KOA sạch (giữ ba thư mục gốc, bỏ dự án, chỉ giữ định dạng chuẩn md, json, yaml) và tải lên
+   OneDrive:
    `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
 2. Trong Copilot Chat, gửi ba prompt memory ở [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)
    (tên gọi và authority, cách làm việc, KOA nằm ở đâu), đã điền đường dẫn thư mục và hash của gói.
@@ -78,7 +79,7 @@ KOA chọn tier theo chat router, rồi chỉ chạy các stage mà tier đó c�
 
 **Yêu cầu → gói COMPACT_V3 → nguồn và truy vết → chọn gate → checklist từng stage → hồ sơ cho người quyết định**
 
-Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
+Prompt sẵn để chép cho mười ba use case nằm ở [docs/vi/su-dung.md](docs/vi/su-dung.md#prompt-template).
 
 ## Bên trong có gì
 
@@ -91,7 +92,7 @@ Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md]
 | Hợp đồng trả lời KOA | quy tắc vận hành, chế độ đầu ra, quy tắc viết, cổng chất lượng và khung kiểm toán cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Mẫu tài liệu đầu ra | báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế, tài liệu công việc; trong skill koa-intake và thư mục KOA | `koa/templates/` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 86, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 87, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 

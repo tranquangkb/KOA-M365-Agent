@@ -23,7 +23,8 @@ managers.
 - Output quality gate: 13 pass/fail checks run before every answer and document; a failed check is revised; Brief and
   Working show one line `QA: passed n/13`, Audit shows the full table. Final QA in koa-review uses it.
 - UC-13 prompt template: report for a manager. Two new evaluation prompts (Brief and Audit).
-- `check_package.py`: checks for the new contract sections, the 13 gate checks and the templates (86 checks).
+- `check_package.py`: checks for the new contract sections, the 13 gate checks, the templates and the standard-formats
+  build (87 checks).
 
 ### Changed
 - The answer frame (header line and seven closing parts) is now the Audit frame, used only in Audit mode; empty parts
@@ -31,6 +32,13 @@ managers.
 - Tier by risk and output, not by the verb: reporting, summarizing or checking one subject with no new artifact is T1.
   Stages, packets and gate statuses are worked through internally and shown only in Audit mode.
 - Security risks: top three, one line each, in a Brief; the full list in Working and Audit modes.
+- `clean_core.py` builds the KOA folder in standard formats only: `00_COS_Core` keeps Markdown, JSON and YAML, and
+  every other core file (scripts, CSV, Excel, text, logs, ZIP, Word) is kept only as its Markdown version, which then
+  holds the content. Approved by the framework owner on 2026-12-31 so Copilot reads the folder reliably.
+  `KOA_CLEAN_MANIFEST.json` lists each such file under `removed_non_standard` with its path, type, original SHA-256
+  and Markdown version. `--keep-all-formats` keeps the originals as well. The package ZIP is not changed.
+- Reading the KOA folder (response contract): a Markdown version stands in for a file left out of the build; a JSON
+  or YAML file stays authoritative over its Markdown version.
 - Memory prompts 2 and 3 (setup 1.3): prompt 2 sets the output modes and the quality gate instead of the fixed frame;
   prompt 3 points to the templates.
 

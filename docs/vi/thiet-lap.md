@@ -39,13 +39,19 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
 
    | Thư mục hoặc file | Chứa gì |
    |---|---|
-   | `00_COS_Core/` | Mọi file lõi của gói, giữ nguyên thư mục và tên. Từ trong danh sách được thay bằng `[REDACTED_<n>]`, địa chỉ email bằng `[REDACTED_EMAIL]`, kể cả bên trong file Excel, Word và ZIP |
-   | `<file>.md` cạnh mỗi file không phải Markdown | Bản Markdown: bảng cho Excel và CSV, chữ theo heading cho Word, từng slide cho PowerPoint, tóm tắt kèm nội dung cho JSON và YAML, code cho script, danh sách nội dung cho ZIP. Đầu file ghi đường dẫn nguồn và SHA-256 |
+   | `00_COS_Core/` | Mọi file lõi của gói, giữ nguyên thư mục và tên, chỉ ở định dạng chuẩn: Markdown, JSON và YAML. Từ trong danh sách được thay bằng `[REDACTED_<n>]`, địa chỉ email bằng `[REDACTED_EMAIL]` |
+   | `<file>.md` cho mỗi file không phải Markdown | Bản Markdown: bảng cho Excel và CSV, chữ theo heading cho Word, từng slide cho PowerPoint, tóm tắt kèm nội dung cho JSON và YAML, code cho script, danh sách nội dung cho ZIP. Đầu file ghi đường dẫn nguồn và SHA-256. Với script, CSV, Excel, text, log, ZIP và Word, file gốc không có trong bản build, bản Markdown giữ nội dung |
    | `01_Active_Projects/` | Để trống, có README: tự thêm dự án của bạn nếu vị trí này được phép lưu |
    | `02_Reference_Knowledge/` | Để trống, có README: thêm tài liệu tham khảo theo cùng cách |
-   | `KOA_CLEAN_MANIFEST.json` | Mọi file trong bản build kèm kích thước, SHA-256, có bị che chữ không, các cặp file nguồn và bản Markdown, và số đếm |
+   | `KOA_CLEAN_MANIFEST.json` | Mọi file trong bản build kèm kích thước, SHA-256, có bị che chữ không, các cặp file nguồn và bản Markdown, các file bị bỏ vì không phải định dạng chuẩn (đường dẫn, loại, SHA-256 gốc, bản Markdown), và số đếm |
 
-   **Công cụ không tự xóa file lõi nào.** Công cụ chỉ thêm file và sửa chữ. Khi một file không che chữ an toàn được (tên
+   **Chỉ giữ định dạng chuẩn.** Bản build giữ Markdown, JSON và YAML. Mọi file lõi khác (script, CSV, Excel, text,
+   log, ZIP, Word) chỉ còn bản Markdown, để Copilot đọc thư mục ổn định; chủ framework đã duyệt việc này ngày
+   31/12/2026. Script trong bản Markdown chỉ để đọc, không chạy được từ thư mục. Công thức và định dạng Excel không còn.
+   File ZIP gói của bạn không bị sửa, nên file gốc vẫn còn ở đó. Thêm `--keep-all-formats` nếu muốn giữ mọi file gốc
+   cạnh bản Markdown.
+
+   **Ngoài việc trên, công cụ không tự xóa file lõi nào.** Công cụ chỉ thêm file và sửa chữ. Khi một file không che chữ an toàn được (tên
    file có từ trong danh sách, file nhị phân như PDF hay ảnh, hoặc file hỏng), công cụ để file đó ra ngoài bản build,
    ghi `PENDING_APPROVAL` trong `KOA_core/clean_core_actions.json` và thoát với mã 2. Bạn quyết định từng file: sửa ở
    nguồn, hoặc duyệt xóa kèm lý do trong một file riêng (mỗi dòng `<đường dẫn><TAB><lý do>`) rồi chạy lại với
@@ -53,7 +59,8 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
    của bạn.
 
    **Vì sao có bản Markdown:** Copilot đọc Markdown ổn định, đọc Excel và JSON kém hơn, và không đọc bên trong file ZIP.
-   Prompt memory và hợp đồng trả lời bảo Copilot đọc bản `.md` và coi file nguồn là bản gốc có thẩm quyền.
+   Prompt memory và hợp đồng trả lời bảo Copilot đọc bản `.md`, dùng nó làm bản sao của file đã bỏ khỏi bản build, và
+   coi file JSON hay YAML là bản có thẩm quyền so với bản `.md` của nó.
 
    Công cụ cũng thêm hợp đồng trả lời KOA,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành, chế độ
@@ -107,9 +114,9 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
    00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
-   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. For files that are not Markdown,
-   read the .md version next to them. COS material, if I keep any, is at
-   <COS_FOLDER_PATH> and is never a fallback.
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. The folder keeps only Markdown, JSON and YAML;
+   other KOA files are there as <name>.md, the copy to use. COS material, if I keep any, is at <COS_FOLDER_PATH> and
+   is never a fallback.
    ```
 Microsoft không công bố giới hạn độ dài memory, nhưng Copilot có thể rút gọn hoặc gộp memory dài. Giữ mỗi prompt như
 trên hoặc ngắn hơn, gửi từng cái một, và kiểm tra mỗi memory được lưu đủ (bước 1.4).
