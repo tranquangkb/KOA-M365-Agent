@@ -9,21 +9,28 @@ gate không bao giờ PASS khi chưa chạy, và con người quyết định.**
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · Phiên bản 0.7.0 · [Apache 2.0](LICENSE) · [Tài liệu](#tài-liệu)
 
-KOA Assistant là một declarative agent cho Microsoft 365 Copilot làm việc theo **KOA** (Knowledge Orchestration &
-Assurance Framework). Agent biến yêu cầu thành gói COMPACT_V3, chọn tier và các stage KOA cần chạy, đọc tài liệu dự
-án trên SharePoint, và soạn hồ sơ để người có thẩm quyền ký: truy vết, trạng thái gate, gói review, change request và
-checklist phát hành.
+KOA Assistant đưa **KOA** (Knowledge Orchestration & Assurance Framework) vào Microsoft 365 Copilot. KOA biến yêu cầu
+thành gói COMPACT_V3, chọn tier và các stage cần chạy, truy mọi khẳng định về nguồn, và soạn hồ sơ để người có thẩm
+quyền ký: truy vết, trạng thái gate, gói review, change request và checklist phát hành.
+
+Có hai cách chạy:
+
+- **A. Copilot Chat + memory (cách chính).** Đưa file KOA lên OneDrive và lưu ba prompt memory. Từ đó KOA áp dụng
+  trong mọi phiên Copilot Chat, không cần cài gì.
+- **B. Agent KOA Assistant (tùy chọn).** Declarative agent dựng từ repo này, quy tắc KOA, khung trả lời, checklist
+  stage và gate nằm cố định trong chỉ dẫn và skill. Agent chạy khi bạn chọn nó hoặc @mention nó.
 
 > [!NOTE]
-> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ. Gói app qua các kiểm tra offline theo schema của
-> Microsoft, nhưng agent chưa được thử trên tenant thật; xem [OPEN.md](OPEN.md).
+> KOA Assistant là dự án cá nhân, không do Microsoft làm hay bảo trợ. Cách A là cách KOA đang được dùng hằng ngày. Gói
+> agent (cách B) qua các kiểm tra offline theo schema của Microsoft nhưng chưa được thử trên tenant thật; xem
+> [OPEN.md](OPEN.md).
 
 ## Vì sao dùng KOA Assistant
 
-- **KOA có sẵn bên trong.** Workflow, chat router, schema packet, registry phase và gate của module KOA nằm sẵn trong
-  agent, chép từ gói KOA và kiểm bằng hash.
+- **KOA ở mọi cuộc chat.** Với memory, Copilot Chat áp dụng KOA trong mọi phiên; agent bổ sung đủ workflow, chat
+  router, schema packet, registry phase và gate của module, chép từ gói KOA và kiểm bằng hash.
 - **Không khẳng định khi không có nguồn.** Mỗi câu trả lời gắn nhãn VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE cho
-  từng khẳng định và kết thúc bằng Evidence, Open, Next decision.
+  từng khẳng định và kết thúc bằng điều đã xác nhận, candidate, giả định, mục mở, blocker, bằng chứng và bước tiếp theo.
 - **Gate trung thực.** Gate chỉ PASS khi kiểm tra thật sự đã chạy và có bằng chứng; còn lại là NOT_RUN, OPEN hoặc HOLD.
 - **Con người quyết định.** Agent không phê duyệt, phát hành hay sửa file; agent soạn hồ sơ và nêu ai quyết định.
 - **Dữ liệu của bạn vẫn là của bạn.** Agent chỉ đọc vị trí SharePoint bạn giao, với quyền của người đang đăng nhập.
@@ -31,30 +38,34 @@ checklist phát hành.
 
 ## Cài đặt
 
-**Cần:** tenant Microsoft 365 có Copilot và cho phép dùng agent (hỏi admin), và một vị trí SharePoint cho tài liệu dự án.
+**A. Copilot Chat + memory** (không cần admin nếu tenant đang bật memory):
 
-**Cách A, Agents Toolkit** (cho admin và developer; cần Node.js, Python 3.10+ và quyền upload custom app):
+1. Làm sạch gói KOA và tải thư mục lên OneDrive:
+   `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
+2. Trong Copilot Chat, gửi ba prompt memory ở [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)
+   (tên gọi và authority, cách làm việc, KOA nằm ở đâu), đã điền đường dẫn thư mục và hash của gói.
+3. Hỏi "Bạn nhớ gì về KOA?" để kiểm tra, rồi dùng [prompt template](docs/vi/su-dung.md#prompt-template).
+
+**B. Agent KOA Assistant** (cần quyền upload custom app, hoặc Agent Builder có skill):
 
 ```bash
 git clone https://github.com/tranquangkb/KOA-M365-Agent && cd KOA-M365-Agent
-cp env/.env.dev.sample env/.env.dev             # điền KOA_KNOWLEDGE_URL là đường dẫn SharePoint
+cp env/.env.dev.sample env/.env.dev             # điền KOA_KNOWLEDGE_URL là đường dẫn SharePoint hoặc OneDrive
 export TEAMSFX_AGENT_SKILLS=true                # bật hỗ trợ skill trong Agents Toolkit
 npm install -g @microsoft/m365agentstoolkit-cli
 python tools/check_package.py                   # kiểm tra offline; exit code 0 là gói đầy đủ
 atk auth login m365 && atk provision --env dev
 ```
 
-**Cách B, Agent Builder** (không cần cài gì trong Copilot): chạy `python tools/make_skill_zips.py`, rồi tạo agent trong
-Copilot ở **Agents & Skills**, dán `appPackage/instruction.txt`, thêm vị trí SharePoint và tải lên tám file ZIP skill.
+Không dùng Agents Toolkit thì chạy `python tools/make_skill_zips.py` rồi dựng agent trong Copilot ở **Agents & Skills**:
+dán `appPackage/instruction.txt`, thêm thư mục KOA và tải lên tám file ZIP skill. Kiểm tra bằng cách chọn
+**KOA Assistant** và hỏi "List the KOA skills you have."
 
 Đầy đủ các bước, kiểm tra với admin, lệnh cho Windows và cách gỡ: [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md).
 
-**Kiểm tra đã chạy:** mở https://m365.cloud.microsoft/chat, chọn **KOA Assistant** và hỏi "List the KOA skills you
-have." Agent phải nêu đủ tám skill.
-
 ## Cách hoạt động
 
-Agent chọn tier theo chat router của KOA, rồi chỉ chạy các stage mà tier đó cần:
+KOA chọn tier theo chat router, rồi chỉ chạy các stage mà tier đó cần:
 
 | Tier | Dùng cho | Stage |
 |---|---|---|
@@ -75,21 +86,22 @@ Prompt sẵn để chép cho mười hai use case nằm ở [docs/vi/su-dung.md]
 | Skill | 8: intake, resolve, evidence, gates, review, stages, change, reference | `appPackage/skills/` |
 | File KOA, kiểm bằng hash | 5: workflow, chat router, schema và template packet, registry phase | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
+| Hợp đồng trả lời KOA | quy tắc vận hành và khung trả lời cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, làm sạch lõi KOA cho SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 67, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 68, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 
 Sửa qua pull request; CI chạy các kiểm tra. Tăng `version` trong `appPackage/manifest.json` và `koa/spec/koa.yaml`, thêm mục CHANGELOG, rồi
-provision lại (cách A) hoặc tải lại các skill đã đổi (cách B). Khi KOA đổi, cập nhật `koa/spec/` và các file trong
+provision lại agent hoặc tải lại các skill đã đổi (cách B). Khi KOA đổi, cập nhật `koa/spec/` và các file trong
 `skills/koa-reference/core/` theo gói mới, rồi chạy `python tools/build_reference.py`. Chi tiết:
-[docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#9-cập-nhật).
+[docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#29-cập-nhật). Với cách A, gửi lại prompt 3 khi thư mục hoặc hash đổi.
 
 ## Tài liệu
 
 | Cần | File |
 |---|---|
-| Thiết lập: kiểm tra với admin, Agents Toolkit, Agent Builder, SharePoint, gỡ agent | [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md) |
+| Thiết lập: Copilot Chat + memory, hoặc agent qua Agents Toolkit hay Agent Builder | [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md) |
 | Sử dụng: tier, ví dụ, prompt template cho từng use case | [docs/vi/su-dung.md](docs/vi/su-dung.md) |
 | Thiết kế: KOA nằm ở đâu, skill, mã gate, phiên bản, quan hệ với KOA Kit | [docs/vi/thiet-ke.md](docs/vi/thiet-ke.md) |
 | Hướng dẫn vận hành KOA (manual) | [docs/vi/manual.md](docs/vi/manual.md) |

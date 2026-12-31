@@ -9,21 +9,29 @@ pass without a run, and people deciding.**
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · Version 0.7.0 · [Apache 2.0](LICENSE) · [Docs](#documentation)
 
-KOA Assistant is a declarative agent for Microsoft 365 Copilot that follows **KOA**, the Knowledge Orchestration &
-Assurance Framework. It turns a request into a COMPACT_V3 work packet, picks the task tier and the KOA stages it
-needs, reads your project documents from SharePoint, and prepares the records that people sign: traces, gate status,
-review packages, change requests and release checklists.
+KOA Assistant brings **KOA**, the Knowledge Orchestration & Assurance Framework, into Microsoft 365 Copilot. KOA
+turns a request into a COMPACT_V3 work packet, picks the task tier and the stages it needs, traces every claim to a
+source, and prepares the records that people sign: traces, gate status, review packages, change requests and
+release checklists.
+
+There are two ways to run it:
+
+- **A. Copilot Chat + memory (main).** Put the KOA files in your OneDrive and save three memory prompts. KOA then
+  applies in every Copilot Chat session, with nothing to install.
+- **B. KOA Assistant agent (optional).** A declarative agent built from this repo, with KOA's rules, answer frame,
+  stage checklists and gates fixed in its instructions and skills. It runs when you pick it or @mention it.
 
 > [!NOTE]
-> KOA Assistant is a personal project, not made or endorsed by Microsoft. The app package passes its offline checks
-> against Microsoft's schemas, but the agent has not yet been tried in a real tenant; see [OPEN.md](OPEN.md).
+> KOA Assistant is a personal project, not made or endorsed by Microsoft. Path A is how KOA is used day to day. The
+> agent package (path B) passes its offline checks against Microsoft's schemas but has not yet been tried in a real
+> tenant; see [OPEN.md](OPEN.md).
 
 ## Why KOA Assistant
 
-- **KOA built in.** The KOA workflow, chat router, packet schema, phase registry and module gates ship inside the
-  agent, copied from the KOA package and checked by hash.
+- **KOA wherever you chat.** With memory, Copilot Chat applies KOA in every session; the agent adds the full workflow,
+  chat router, packet schema, phase registry and module gates, copied from the KOA package and checked by hash.
 - **No claim without a source.** Every answer marks each claim VERIFIED, FROM_SOURCE, REPORTED or INFERENCE and ends
-  with Evidence, Open and Next decision.
+  with confirmed facts, candidates, assumptions, open items, blockers, evidence and next steps.
 - **Honest gates.** A gate is PASS only when a check really ran with evidence; otherwise NOT_RUN, OPEN or HOLD.
 - **People decide.** The agent never approves, releases or changes files; it prepares the record and names who decides.
 - **Your data stays yours.** It reads only the SharePoint location you give it, as the signed-in user. No project or
@@ -31,32 +39,34 @@ review packages, change requests and release checklists.
 
 ## Install
 
-**You need:** a Microsoft 365 tenant with Copilot where agents are allowed (ask your admin), and a SharePoint location
-for your project documents.
+**A. Copilot Chat + memory** (no admin needed if memory is on in your tenant):
 
-**Path A, Agents Toolkit** (admins and developers; needs Node.js, Python 3.10+ and custom app upload):
+1. Clean the KOA package and upload the folder to your OneDrive:
+   `python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt`
+2. In Copilot Chat, send the three memory prompts in [docs/setup.md](docs/setup.md#13-save-koa-in-copilot-memory)
+   (names and authority, how to work, where KOA lives), with your folder path and package hash filled in.
+3. Ask "What do you remember about KOA?" to check, then use the [prompt templates](docs/usage.md#prompt-templates).
+
+**B. KOA Assistant agent** (needs custom app upload, or Agent Builder with skills):
 
 ```bash
 git clone https://github.com/tranquangkb/KOA-M365-Agent && cd KOA-M365-Agent
-cp env/.env.dev.sample env/.env.dev             # set KOA_KNOWLEDGE_URL to your SharePoint path
+cp env/.env.dev.sample env/.env.dev             # set KOA_KNOWLEDGE_URL to your SharePoint or OneDrive path
 export TEAMSFX_AGENT_SKILLS=true                # skills support in Agents Toolkit
 npm install -g @microsoft/m365agentstoolkit-cli
 python tools/check_package.py                   # offline checks; exit code 0 means the package is complete
 atk auth login m365 && atk provision --env dev
 ```
 
-**Path B, Agent Builder** (nothing to install in Copilot): run `python tools/make_skill_zips.py`, then create the agent
-in Copilot under **Agents & Skills**, paste `appPackage/instruction.txt`, add your SharePoint location and upload the
-eight skill ZIPs.
+Without Agents Toolkit, run `python tools/make_skill_zips.py` and build the agent in Copilot under **Agents & Skills**:
+paste `appPackage/instruction.txt`, add your KOA folder and upload the eight skill ZIPs. Check it by picking
+**KOA Assistant** and asking "List the KOA skills you have."
 
-Every step, the admin checks, Windows commands and removal: [docs/setup.md](docs/setup.md).
-
-**Check it worked:** open https://m365.cloud.microsoft/chat, pick **KOA Assistant** and ask "List the KOA skills you
-have." It should name eight skills.
+Every step, admin checks, Windows commands and removal: [docs/setup.md](docs/setup.md).
 
 ## How it works
 
-The agent picks a tier from the KOA chat router, then runs only the stages that tier needs:
+KOA picks a tier from its chat router, then runs only the stages that tier needs:
 
 | Tier | For | Stages |
 |---|---|---|
@@ -78,21 +88,22 @@ Ready-to-copy prompts for twelve use cases are in [docs/usage.md](docs/usage.md#
 | Skills | 8: intake, resolve, evidence, gates, review, stages, change, reference | `appPackage/skills/` |
 | KOA files, checked by hash | 5: workflow, chat router, packet schema and template, phase registry | `appPackage/skills/koa-reference/core/`, `koa/spec/core-files.json` |
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
+| KOA response contract | operating rules and answer frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Tools | build skills from the spec, offline checks, clean KOA core for SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 67, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 68, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 
 Change files in a pull request; CI runs the checks. Raise `version` in `appPackage/manifest.json` and `koa/spec/koa.yaml`,
-add a CHANGELOG entry, then provision again (path A) or upload the changed skills again (path B). When KOA changes, update `koa/spec/`
+add a CHANGELOG entry, then provision the agent again or upload the changed skills again (path B). When KOA changes, update `koa/spec/`
 and the files in `skills/koa-reference/core/` from the new package, then run `python tools/build_reference.py`.
-Details: [docs/setup.md](docs/setup.md#9-update).
+Details: [docs/setup.md](docs/setup.md#29-update). For path A, send prompt 3 again when the folder or hash changes.
 
 ## Documentation
 
 | Need | File |
 |---|---|
-| Set it up: admin checks, Agents Toolkit, Agent Builder, SharePoint, removal | [docs/setup.md](docs/setup.md) |
+| Set it up: Copilot Chat + memory, or the agent with Agents Toolkit or Agent Builder | [docs/setup.md](docs/setup.md) |
 | Use it: tiers, examples, prompt templates for each use case | [docs/usage.md](docs/usage.md) |
 | How it is built: where KOA lives, skills, gate ids, versions, relation to KOA Kit | [docs/design.md](docs/design.md) |
 | Operating manual for KOA itself (Vietnamese) | [docs/vi/manual.md](docs/vi/manual.md) |

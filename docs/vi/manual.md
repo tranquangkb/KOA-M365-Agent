@@ -634,18 +634,21 @@ Không coi `--help` là kiểm thử gate. Lưu command, script hash, package ha
 ## 13. Tài liệu liên quan và mức authority
 1. **Canonical workflow:** `00_COS_Core/07_Generation_Reconstruction/workflows/KOA_OPERATING_WORKFLOW.md`.
 2. **Companion:** `KOA_OPERATING_WORKFLOW.yaml` — cần kiểm tra parity trực tiếp.
-3. **COMPACT_V3:** `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json` và `COMPACT_PROMPT_PACKET_TEMPLATE.yaml`.
+3. **COMPACT_V3:** `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/compact_prompt_packet.schema.json` và `COMPACT_PROMPT_PACKET_TEMPLATE.yaml`. Cùng thư mục: `KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành và khung trả lời, phiên bản 0.7.0).
 4. **Registry/gates:** theo package canonical và applicability của từng project; không lấy trạng thái từ checklist COS lịch sử thay cho KOA.
 5. **Historical COS:** read-only, chỉ dùng khi comparison, replay, regression hoặc lineage audit được yêu cầu.
-6. **KOA Assistant:** agent cho Microsoft 365 Copilot dùng workflow này; cách dùng và prompt template ở mục 14.
+6. **KOA trong Microsoft 365 Copilot:** Copilot Chat + memory (cách chính) hoặc agent KOA Assistant; cách dùng và prompt template ở mục 14.
 
 ---
 **Phê duyệt tài liệu:** CHƯA CÓ. Manual này là bản biên soạn dựa trên workflow chính thức, không phải artifact đã được phát hành/phê duyệt trong KOA baseline. Những phần ví dụ, hướng dẫn thao tác và checklist là diễn giải vận hành, không thay đổi rule đã được phê duyệt.
 
 
-## 14. Use case và prompt template cho KOA Assistant
+## 14. Dùng KOA trong Microsoft 365 Copilot: use case và prompt template
 
-Mục này mô tả cách dùng KOA qua **KOA Assistant** (declarative agent cho Microsoft 365 Copilot, repo KOA-M365-Agent). Agent mang sẵn workflow `COS-WF-001`, chat router, schema và template COMPACT_V3, registry phase và gate của module (lấy từ `00_COS_Core` của gói KOA). Agent chỉ đọc, đối chiếu và soạn hồ sơ; **không thực thi thay đổi, không phê duyệt, không phát hành**. Mọi gate chỉ PASS khi có kết quả chạy thật và bằng chứng; thiếu thì `NOT_RUN`, `OPEN` hoặc `HOLD`.
+Có hai cách dùng KOA trong Microsoft 365 Copilot (hướng dẫn thiết lập: [thiết lập](thiet-lap.md)):
+
+- **Cách A, Copilot Chat + memory (cách chính).** Thư mục KOA đã làm sạch nằm trong OneDrive, kèm hợp đồng trả lời `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành và khung trả lời); ba memory (tên gọi và authority, cách làm việc, KOA nằm ở đâu) cho Copilot biết cách áp dụng. Memory áp dụng cho mọi phiên Copilot Chat, không cần cài app; đổi lại memory ngắn và Copilot tự quyết lúc nào dùng, nên với việc quan trọng hãy mở đầu bằng "Apply KOA".
+- **Cách B, agent KOA Assistant (tùy chọn).** Declarative agent dựng từ repo KOA-M365-Agent, chạy khi được chọn hoặc @mention. Agent mang sẵn workflow `COS-WF-001`, chat router, schema và template COMPACT_V3, registry phase và gate của module (lấy từ `00_COS_Core` của gói KOA). Agent chỉ đọc, đối chiếu và soạn hồ sơ; **không thực thi thay đổi, không phê duyệt, không phát hành**. Mọi gate chỉ PASS khi có kết quả chạy thật và bằng chứng; thiếu thì `NOT_RUN`, `OPEN` hoặc `HOLD`.
 
 **Nguồn của tier T0-T3 trong mục này:** `00_COS_Core/07_Generation_Reconstruction/chat_router/CHAT_TO_WORKFLOW_ROUTER.yaml` (router `COS-CHAT-ROUTER-001`, APPROVED).
 
@@ -784,7 +787,7 @@ Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc no
 - Nêu dự án, phiên bản, phạm vi và nguồn ngay trong câu hỏi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy thật (log, exit code, reviewer, hash); thiếu thì gate vẫn NOT_RUN.
 - Agent báo `BLOCKED_CONFLICT`, `HOLD` hoặc `NOT_RESOLVED` thì bước tiếp theo là quyết định của người có thẩm quyền.
-- Bài T2 và T3 có khung cố định: dòng đầu ghi tier, stage, gate, baseline, trạng thái; cuối bài có Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps. Agent so ngày tháng với hôm nay và luôn có mục Security risks cho bài kiến trúc, thiết kế, migration, tích hợp.
-- Muốn Copilot Chat nhận ra KOA cả ngoài agent: lưu KOA vào memory của Copilot theo [thiết lập 3.1](thiet-lap.md#31-lưu-koa-vào-memory-của-copilot-không-bắt-buộc). Memory là của từng người và admin có thể tắt; agent vẫn chạy khi không có memory.
+- Khung trả lời nằm trong `KOA_RESPONSE_CONTRACT.md`, cùng một nội dung cho cả hai cách: agent mang sẵn trong skill koa-intake, còn cách A đọc từ thư mục KOA theo prompt memory 3. Khung: dòng đầu ghi tier, stage, gate, baseline, trạng thái; cuối bài có Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps. Agent so ngày tháng với hôm nay và luôn có mục Security risks cho bài kiến trúc, thiết kế, migration, tích hợp.
+- Cách A cần ba memory KOA đã lưu đủ ([thiết lập 1.3, 1.4](thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)). Memory là của từng người và admin có thể tắt; khi đó dùng cách B hoặc dán ba prompt vào đầu cuộc chat.
 - Mã gate có ba hệ: `Kxx-Gyy` (gate của module), `G00`-`G11` (gate thực thi trong tài liệu diễn giải), `COSK3-Gxx` (registry, CANDIDATE). Cùng số nhưng là gate khác nhau.
 - Không đưa dữ liệu khách hàng hay dự án vào vị trí SharePoint dùng chung cho agent nếu chưa được phép.

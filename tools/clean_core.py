@@ -9,6 +9,9 @@
   e-mail address. Put your project names, customer names, company names and internal hosts in that file and keep it
   private: never commit it.
 - Office files and archives are opened and their XML text is checked the same way.
+- Adds the KOA response contract (koa/contract/KOA_RESPONSE_CONTRACT.md in this repo) to
+  00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/, so Copilot Chat can read the same answer rules as
+  the agent.
 - Writes OUT_DIR/clean_core_report.json with what was copied and how many files were left out (no file names).
 The ZIP itself is not changed. Nothing in the ZIP is run.
 """
@@ -22,6 +25,8 @@ import re
 import sys
 import zipfile
 
+CONTRACT = pathlib.Path(__file__).resolve().parent.parent / "koa" / "contract" / "KOA_RESPONSE_CONTRACT.md"
+CONTRACT_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "prompt_contracts")
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -47,11 +52,14 @@ def main() -> int:
     terms = [t.strip().lower().encode() for t in pathlib.Path(a.terms).read_text(encoding="utf-8").splitlines() if t.strip()]
     out = pathlib.Path(a.out)
     copied = left_out = 0
+    core_root = None
     with zipfile.ZipFile(a.package) as z:
         for info in z.infolist():
             parts = pathlib.PurePosixPath(info.filename).parts
             if info.is_dir() or "00_COS_Core" not in parts or ".." in parts or info.filename.startswith("/"):
                 continue
+            if core_root is None:
+                core_root = parts[: parts.index("00_COS_Core")]
             data = z.read(info)
             if dirty(data, info.filename, terms):
                 left_out += 1
@@ -60,7 +68,11 @@ def main() -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             copied += 1
-    report = {"copied": copied, "left_out_for_terms_or_email": left_out, "terms_used": len(terms)}
+    contract = out.joinpath(*(core_root or ()), *CONTRACT_DIR, CONTRACT.name)
+    contract.parent.mkdir(parents=True, exist_ok=True)
+    contract.write_bytes(CONTRACT.read_bytes())
+    report = {"copied": copied, "left_out_for_terms_or_email": left_out, "terms_used": len(terms),
+              "response_contract": contract.relative_to(out).as_posix()}
     (out / "clean_core_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))
     return 0
