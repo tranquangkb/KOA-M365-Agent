@@ -7,12 +7,12 @@ Về [README](../../README.vi.md). [English](../usage.md)
 - **Cách A, Copilot Chat + memory:** hỏi trong bất kỳ phiên Copilot Chat nào sau khi đã lưu ba memory KOA
   ([thiết lập 1.3](thiet-lap.md#13-lưu-koa-vào-memory-của-copilot)). Copilot tự quyết lúc nào dùng memory, nên với việc
   quan trọng hãy mở đầu câu hỏi bằng "Apply KOA" hoặc dùng template bên dưới.
-- **Cách B, agent:** chọn **KOA Assistant** trong danh sách agent, hoặc @mention nó. Ở đó khung trả lời, checklist
+- **Cách B, agent:** chọn **KOA Assistant** trong danh sách agent, hoặc @mention nó. Ở đó chế độ đầu ra, cổng chất lượng, checklist
   stage và gate bên dưới luôn được áp dụng.
 
-Hai cách theo cùng quy tắc: [hợp đồng trả lời KOA](../../koa/contract/KOA_RESPONSE_CONTRACT.md) (quy tắc vận hành và
-khung trả lời) nằm trong skill koa-intake của agent và, với cách A, trong thư mục KOA của bạn, nơi prompt memory 3 bảo
-Copilot đọc nó.
+Hai cách theo cùng quy tắc: [hợp đồng trả lời KOA](../../koa/contract/KOA_RESPONSE_CONTRACT.md) (quy tắc vận hành, chế độ
+đầu ra, cổng chất lượng) và [các mẫu tài liệu](../../koa/templates/) nằm trong skill koa-intake của agent và, với cách
+A, trong thư mục KOA của bạn, nơi prompt memory 2 và 3 bảo Copilot dùng chúng.
 
 ## Một lượt hỏi diễn ra thế nào
 
@@ -30,12 +30,21 @@ Copilot đọc nó.
    chỉ hỏi lại khi một lựa chọn còn thiếu làm đổi kết quả.
 4. Agent đọc các nguồn được phép đọc, và gắn nhãn mỗi khẳng định: VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE.
 5. Agent báo trạng thái gate trung thực: chỉ PASS khi kiểm tra đã chạy và có bằng chứng; còn lại là NOT_RUN, OPEN hoặc HOLD.
-6. Agent trả lời theo **khung cố định**. Bài T2 và T3 mở đầu bằng một dòng (tier, stage, gate, baseline, trạng thái) và
-   kết thúc bằng Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence và Next steps (kèm ai quyết định).
-   Bài T1 có dòng đầu ngắn và kết thúc bằng Evidence, Open items, Next steps; T0 không có khung.
-7. Agent so mọi ngày tháng với hôm nay và báo khi hạn đã qua. Bài về kiến trúc, thiết kế, migration và tích hợp luôn
-   có mục **Security risks**.
-8. Agent không sinh hay promote sản phẩm khi đầu vào cần thiết còn OPEN hoặc HOLD, trừ bản nháp gắn nhãn CANDIDATE.
+6. Agent chọn **chế độ đầu ra** theo người đọc. **Báo cáo** (Brief, cho cấp trên hoặc khách hàng: "báo cáo sếp",
+   "tóm tắt cho quản lý"): tối đa 250 chữ, kết luận và trạng thái trước, việc cần quyết, 3-5 ý chính, tối đa 3 rủi
+   ro, bước tiếp theo, không mã nội bộ. **Làm việc** (Working, mặc định): tối đa 400 chữ, trả lời trước, tối đa 3
+   mục mở, một dòng trạng thái. **Kiểm toán** (Audit, khi bạn cần đầy đủ hoặc việc T3): khung đầy đủ, dòng đầu ghi
+   tier, stage, gate, baseline, trạng thái, rồi Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence,
+   Next steps. Tài liệu bạn yêu cầu theo mẫu: báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế hoặc tài liệu công
+   việc (kế hoạch, đặc tả, quy trình, biên bản).
+7. Agent viết bằng ngôn ngữ dễ hiểu (ISO 24495-1): mỗi ý một lần, câu ngắn, nêu kết quả chứ không kể quy trình. Agent
+   so mọi ngày tháng với hôm nay và báo khi hạn đã qua. Bài về kiến trúc, thiết kế, migration và tích hợp luôn nêu
+   **rủi ro bảo mật**.
+8. Trước khi trả lời, agent chạy **cổng chất lượng đầu ra** gồm 13 mục (chế độ và người đọc, mẫu, độ dài, kết luận
+   trước, ngôn ngữ dễ hiểu, không mã nội bộ trong Báo cáo, không lặp, phân biệt sự thật và giả định, nguồn, ngày
+   tháng, rủi ro bảo mật, tách dự án và riêng tư, trạng thái trung thực). Mục nào trượt thì sửa lại; cuối bài chỉ có
+   một dòng `QA: passed 13/13`, bảng đầy đủ chỉ hiện ở chế độ Kiểm toán.
+9. Agent không sinh hay promote sản phẩm khi đầu vào cần thiết còn OPEN hoặc HOLD, trừ bản nháp gắn nhãn CANDIDATE.
 
 Agent chuẩn bị, con người quyết định. Agent không phê duyệt, phát hành hay sửa file. Với việc T3, agent soạn danh sách
 thay đổi và kế hoạch; người có thẩm quyền hoặc runner thực hiện.
@@ -96,6 +105,7 @@ Copilot Chat (cách A) và trong agent (cách B).
 | UC-10 | Lập kế hoạch code, IaC | T3 | koa-stages, koa-gates |
 | UC-11 | Checklist phát hành | T3 | koa-change, koa-stages |
 | UC-12 | SHA-256 của file | T1 | Code Interpreter |
+| UC-13 | Báo cáo cho cấp trên (chế độ Báo cáo) | T1-T2 | koa-intake (mẫu báo cáo ngắn) |
 
 UC-01 là chào hỏi hoặc cảm ơn (T0), không cần template.
 
@@ -183,5 +193,11 @@ Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc no
 **UC-12 Tính hash**
 ```text
 (tải file lên) Tính SHA-256 của file này và ghi tên, kích thước.
+```
+
+**UC-13 Báo cáo sếp**
+```text
+Báo cáo sếp về <dự án hoặc chủ đề>, chế độ Báo cáo, một trang. Dùng mẫu báo cáo ngắn: trạng thái, việc cần sếp quyết
+và hạn, 3-5 ý chính, rủi ro chính, bước tiếp theo. Không dùng mã nội bộ. Nguồn: <file hoặc thư mục>.
 ```
 

@@ -9,9 +9,9 @@ There are two ways to use KOA in Microsoft 365 Copilot:
 | Where KOA works | Every Copilot Chat session | Only when you pick the agent or @mention it |
 | Setup | Upload KOA to your OneDrive, save three memory prompts | Install the app package from this repo, or build it in Agent Builder |
 | Admin needed | No, if memory is on in your tenant | Yes: custom app upload or agents with skills allowed |
-| How strict | Memory is short, and Copilot decides when to use it | Full instructions, answer frame, stage checklists and gates every time |
+| How strict | Memory is short, and Copilot decides when to use it | Full instructions, output modes, quality gate, stage checklists and gates every time |
 
-Most people start with A and add B for important work that needs the full frame and gates.
+Most people start with A and add B for important work that needs the full checks and gates.
 
 ## 1. Path A: Copilot Chat + memory (main)
 
@@ -58,9 +58,10 @@ tenant.
    the source file as authoritative.
 
    The tool also adds the KOA response contract,
-   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: the operating rules and the
-   answer frame (header line, closing parts, date check, security risks). Prompt 3 below tells Copilot to follow it, so
-   Copilot Chat answers in the same frame as the agent.
+   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (operating rules, output
+   modes, writing rules, the output quality gate, the audit frame, date check, security risks), and four document
+   templates in `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`. Prompt 3 below tells Copilot to follow
+   them, so Copilot Chat answers the same way as the agent.
 2. Upload the folder that holds the three root folders and the manifest (the tool prints its path as `manifest`) to
    your OneDrive (your personal SharePoint), for example `Documents/KOA_core`. Copilot does not read inside a ZIP, so
    upload the files.
@@ -93,9 +94,12 @@ confidential text in them.
    For important work run Context, Discover, Analyze, Challenge, Generate, Independent Review, Final QA. A material
    change goes Decision/CR, Business Rule, Flow, API, Data, Source, Test, Evidence; mark impacted artifacts stale.
    While mandatory inputs are OPEN or HOLD, produce only labelled CANDIDATE drafts; silence is not confirmation and
-   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Start important answers with tier,
-   stage, gates, baseline and status, and end with confirmed, candidates, assumptions, open items, blockers, evidence
-   and next steps. Compare dates with today and flag passed deadlines. Architecture answers include security risks.
+   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Pick the output mode by reader: Brief
+   for my manager or customers (at most 250 words, conclusion and status first, decision needed, 3-5 key points, up to
+   3 risks, next step, no internal ids); Working by default (at most 400 words, answer first, at most 3 open items, one
+   status line); Audit with the full frame only when I ask or for risky changes. Say each fact once, in plain
+   language. Before answering, run the 13-check output quality gate and show one line "QA: passed n/13". Compare dates
+   with today and flag passed deadlines. Architecture answers include security risks.
    ```
 
    **Prompt 3: where KOA lives**
@@ -106,7 +110,8 @@ confidential text in them.
    or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
-   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. For files that are not Markdown,
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. For files that are not Markdown,
    read the .md version next to them. COS material, if I keep any, is at
    <COS_FOLDER_PATH> and is never a fallback.
    ```
@@ -117,22 +122,24 @@ it is or shorter, send them one at a time, and check that each was saved whole (
 
 1. After each prompt Copilot shows **Memory updated**.
 2. Ask "What do you remember about KOA?" The answer should name KOA as the authority, COS as historical only, KORA as
-   not a baseline, the operating rules, the folder and the response contract. Then ask "Open KOA_RESPONSE_CONTRACT.md
-   and list its parts" to check that Copilot can read it.
+   not a baseline, the operating rules, the output modes, the folder and the response contract. Then ask "Open
+   KOA_RESPONSE_CONTRACT.md and list its parts" to check that Copilot can read it: the list should include Output
+   modes and Output quality gate.
 3. Or open **... Settings and more** > **Chat settings** > **Personalization** > **Manage saved memories** and read
    the three entries. If one is cut short or merged wrongly, delete it and send the prompt again.
 
 ### 1.5 Use it
 
 Ask in any Copilot Chat session. Name the project, the version and the scope, and use the prompt templates in
-[usage](usage.md#prompt-templates). Copilot decides when a memory applies, so when an answer misses the frame or the
-gates, add "Apply KOA" to your prompt.
+[usage](usage.md#prompt-templates). Say who will read the answer ("for my manager", "for the team", "full audit") to
+pick the mode. Copilot decides when a memory applies, so when an answer is too long or misses the rules, add
+"Apply KOA" to your prompt.
 
 ### 1.6 Update or remove
 
 When the folder or the package hash changes, delete the old memory and send prompt 3 again. When this repo changes
-the response contract (see CHANGELOG), upload the new `koa/contract/KOA_RESPONSE_CONTRACT.md` over the copy in your
-KOA folder. To stop using KOA in
+the response contract or the templates (see CHANGELOG), upload the new `koa/contract/KOA_RESPONSE_CONTRACT.md` and
+`koa/templates/*.md` over the copies in your KOA folder, or run `clean_core.py` again. To stop using KOA in
 Copilot Chat, delete the three memories under **Manage saved memories**. Microsoft's pages:
 [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
 and [memory controls for admins](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).

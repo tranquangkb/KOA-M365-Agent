@@ -17,7 +17,8 @@ own. Deleting one needs the owner's approval with a reason.
   OUT_DIR/clean_core_actions.json and the tool exits with code 2. Decide for each one: fix the source, or approve its
   deletion by adding a line "<path><TAB><reason>" to an approvals file and running again with --approved-deletions.
 - Adds the KOA response contract (koa/contract/KOA_RESPONSE_CONTRACT.md in this repo) to
-  00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/.
+  00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/, and the four output document templates
+  (koa/templates/*.md) to 00_COS_Core/11_Artifact_Contracts_Templates/output_templates/. These are new files.
 - Keeps the package's three root folders: 01_Active_Projects and 02_Reference_Knowledge are created empty with a
   README.md each, for your own projects and reference material. Their package content is never copied.
 - Writes KOA_CLEAN_MANIFEST.json next to the three folders: every file in the build with size, SHA-256 and whether it
@@ -41,6 +42,8 @@ import xml.etree.ElementTree as ET
 
 CONTRACT = pathlib.Path(__file__).resolve().parent.parent / "koa" / "contract" / "KOA_RESPONSE_CONTRACT.md"
 CONTRACT_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "prompt_contracts")
+TEMPLATES = CONTRACT.parent.parent / "templates"
+TEMPLATES_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "output_templates")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 ARCHIVES = (".xlsx", ".xlsm", ".docx", ".docm", ".pptx", ".pptm", ".zip")
 TERM_MARK, EMAIL_MARK = "[REDACTED_{}]", "[REDACTED_EMAIL]"
@@ -467,6 +470,12 @@ def main() -> int:
     contract = base.joinpath(*CONTRACT_DIR, CONTRACT.name)
     contract.parent.mkdir(parents=True, exist_ok=True)
     contract.write_bytes(CONTRACT.read_bytes())
+    templates = []
+    for tpl in sorted(TEMPLATES.glob("KOA_TEMPLATE_*.md")):
+        target = base.joinpath(*TEMPLATES_DIR, tpl.name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(tpl.read_bytes())
+        templates.append(target.relative_to(out).as_posix())
     for root, text in ROOTS_README.items():
         (base / root).mkdir(parents=True, exist_ok=True)
         (base / root / "README.md").write_text(text, encoding="utf-8")
@@ -491,6 +500,7 @@ def main() -> int:
                                                  encoding="utf-8")
     report = {**count, "terms_used": len(terms), "files_in_build": len(files),
               "response_contract": contract.relative_to(out).as_posix(),
+              "output_templates": templates,
               "manifest": (base / "KOA_CLEAN_MANIFEST.json").relative_to(out).as_posix()}
     (out / "clean_core_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))

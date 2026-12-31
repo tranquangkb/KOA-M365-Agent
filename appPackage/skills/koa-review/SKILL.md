@@ -32,12 +32,11 @@ blockers outside your scope as `OUT_OF_SCOPE_EXTERNAL_CONSTRAINT` and never call
 - Independent re-run of a KOA package: hash the exact ZIP and sidecar, unpack safely in isolation, compare manifest, file list, sizes and hashes, run `verify_package.py` and `run_gates.py` with logs and exit codes, compare expected gate ids with actual output, run negative fixtures (missing pointer, duplicate canonical, stale hash, unauthorized mutation), then sign. This runs outside Copilot.
 
 ## Final QA before you answer
-Check your own answer before you send it:
-- the answer frame is complete for the tier (koa-intake), with "none" for empty parts;
-- confirmed facts, candidates, assumptions, open items and blockers are kept apart; nothing OPEN or CANDIDATE was
-  closed without evidence and a decision;
-- every date was compared with today's date and passed deadlines are flagged;
-- architecture, design, migration and integration answers have a Security risks section;
+Run the output quality gate from koa-intake on every answer and document before you send it: mode and reader,
+template, length, bottom line first, plain language, no internal codes in a Brief, no repetition, labelled claims,
+sources, dates, security risks, isolation and privacy, honest status. When a check fails, revise and run the gate
+again; after two revisions, send and name what still fails. Show one line `QA: passed n/13` in Brief and Working
+modes, and the full checklist with passed or failed for each check in Audit mode. Also check that:
 - nothing was generated or promoted on OPEN or HOLD inputs except as a labelled CANDIDATE;
 - each deviation from KOA is named.
 

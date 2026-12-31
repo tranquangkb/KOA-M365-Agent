@@ -25,6 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "appPackage"
 SPEC = ROOT / "koa" / "spec" / "koa.yaml"
 
+TEMPLATE_NAMES = ("KOA_TEMPLATE_DECISION_RECORD.md", "KOA_TEMPLATE_DESIGN_NOTE.md", "KOA_TEMPLATE_REPORT_BRIEF.md",
+                  "KOA_TEMPLATE_WORK_DOCUMENT.md")
 LIMITS = {
     "instructions": 8000, "name": 100, "description": 1000, "starters": 12, "disclaimer": 500,
     "skills": 8, "skill_chars": 20000, "skill_files": 350, "skill_depth": 3, "package_bytes": 10 * 1024 * 1024,
@@ -116,7 +118,22 @@ def main() -> int:
     intake = (APP / "skills" / "koa-intake" / "SKILL.md").read_text(encoding="utf-8")
     c_body = contract[contract.index("## Operating rules"):].rstrip("\n")
     s_body = intake[intake.index("## Operating rules"):intake.index("## Lifecycle phase")].rstrip("\n") if "## Operating rules" in intake else ""
-    check(c_body == s_body, "KOA_RESPONSE_CONTRACT.md matches the operating rules and answer frame in koa-intake")
+    check(c_body == s_body, "KOA_RESPONSE_CONTRACT.md matches the operating rules, output modes and quality gate in koa-intake")
+    for name in ("## Output modes", "## Writing rules", "## Document templates", "## Output quality gate", "## Audit frame"):
+        check(name in c_body, f"the response contract has the section {name[3:]}")
+    gate_rows = re.findall(r"^\| (\d+) \|", c_body[c_body.index("## Output quality gate"):c_body.index("## Audit frame")], re.M)
+    check(gate_rows == [str(i) for i in range(1, 14)], f"the output quality gate has 13 numbered checks ({len(gate_rows)} found)")
+    check("n/13" in (APP / "instruction.txt").read_text(encoding="utf-8"), "the agent instruction names the 13-check quality gate")
+
+    # Output document templates: one source in koa/templates, the same bytes in the koa-intake skill, each named in the
+    # contract and each ending with the quality gate line
+    tpl_src = sorted((ROOT / "koa" / "templates").glob("KOA_TEMPLATE_*.md"))
+    check([f.name for f in tpl_src] == sorted(TEMPLATE_NAMES), f"koa/templates holds the {len(TEMPLATE_NAMES)} output templates")
+    for f in tpl_src:
+        copy = APP / "skills" / "koa-intake" / "templates" / f.name
+        body = f.read_text(encoding="utf-8")
+        check(copy.exists() and copy.read_bytes() == f.read_bytes() and f.name in c_body and "QA:" in body,
+              f"{f.name} is in koa-intake, named in the contract and ends with the QA line")
 
     # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
     # holds back what it cannot redact until an approved deletion, keeps the three root folders and writes a manifest
@@ -165,11 +182,12 @@ def main() -> int:
                and counts.get("DELETED_WITH_APPROVAL") == 1 and counts.get("markdown_added") == 2
                and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
                and not (base / "01_Active_Projects" / "p").exists()
-               and (core / "11_Artifact_Contracts_Templates" / "prompt_contracts" / "KOA_RESPONSE_CONTRACT.md").exists())
+               and (core / "11_Artifact_Contracts_Templates" / "prompt_contracts" / "KOA_RESPONSE_CONTRACT.md").exists()
+               and all((core / "11_Artifact_Contracts_Templates" / "output_templates" / n).exists() for n in TEMPLATE_NAMES))
         check(ok1, "clean_core.py keeps every core file, redacts text, CSV and Excel in place, adds Markdown versions, "
                    "and holds back a file it cannot redact (exit 2)")
         check(ok2, "clean_core.py drops a core file only with an approved deletion, keeps the three root folders, "
-                   "the contract and the manifest")
+                   "the contract, the output templates and the manifest")
 
     # Skills
     skills = da.get("agent_skills", [])

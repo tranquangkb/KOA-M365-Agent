@@ -6,6 +6,34 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
 
 ## [Unreleased]
 
+Shorter, standard answers, after three months of real use showed long, over-detailed output that was hard to send to
+managers.
+
+### Added
+- Three output modes in the response contract, the agent instruction and the koa-intake skill: **Brief** for managers
+  and customers (at most 250 words, conclusion and status first, decision needed, 3-5 key points, up to 3 risks, next
+  step, no internal ids), **Working** by default (at most 400 words, answer first, at most 3 open items, one status
+  line) and **Audit** (the full frame, when asked or for T3).
+- Writing rules after ISO 24495-1 (plain language): each fact once, short sentences, the result rather than the
+  process, status labels in words in a Brief.
+- Four output document templates in `koa/templates/`, also in the koa-intake skill and added by `clean_core.py` to
+  `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`: report brief (BLUF, Minto pyramid, RAG status),
+  decision record (ADR), design note (ISO/IEC/IEEE 42010, arc42 short form) and work document (ISO/IEC/IEEE 15289
+  information item types).
+- Output quality gate: 13 pass/fail checks run before every answer and document; a failed check is revised; Brief and
+  Working show one line `QA: passed n/13`, Audit shows the full table. Final QA in koa-review uses it.
+- UC-13 prompt template: report for a manager. Two new evaluation prompts (Brief and Audit).
+- `check_package.py`: checks for the new contract sections, the 13 gate checks and the templates (86 checks).
+
+### Changed
+- The answer frame (header line and seven closing parts) is now the Audit frame, used only in Audit mode; empty parts
+  are left out instead of written as "none".
+- Tier by risk and output, not by the verb: reporting, summarizing or checking one subject with no new artifact is T1.
+  Stages, packets and gate statuses are worked through internally and shown only in Audit mode.
+- Security risks: top three, one line each, in a Brief; the full list in Working and Audit modes.
+- Memory prompts 2 and 3 (setup 1.3): prompt 2 sets the output modes and the quality gate instead of the fixed frame;
+  prompt 3 points to the templates.
+
 ## [0.7.0] - 2026-12-31
 
 First public release of KOA Assistant, with KOA 0.7.0, numbered like KOA Kit. The KOA files come from the package's

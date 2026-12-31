@@ -9,9 +9,9 @@ Có hai cách dùng KOA trong Microsoft 365 Copilot:
 | KOA có mặt ở đâu | Mọi phiên Copilot Chat | Chỉ khi chọn agent hoặc @mention nó |
 | Thiết lập | Tải KOA lên OneDrive, lưu ba prompt memory | Cài gói app trong repo này, hoặc dựng bằng Agent Builder |
 | Cần admin | Không, nếu tenant đang bật memory | Có: cho upload custom app hoặc cho dùng agent có skill |
-| Mức chặt chẽ | Memory ngắn, Copilot tự quyết lúc nào dùng | Đủ chỉ dẫn, khung trả lời, checklist stage và gate mỗi lần |
+| Mức chặt chẽ | Memory ngắn, Copilot tự quyết lúc nào dùng | Đủ chỉ dẫn, chế độ đầu ra, cổng chất lượng, checklist stage và gate mỗi lần |
 
-Phần lớn người dùng bắt đầu với cách A, rồi thêm cách B cho việc quan trọng cần đủ khung và gate.
+Phần lớn người dùng bắt đầu với cách A, rồi thêm cách B cho việc quan trọng cần đủ kiểm tra và gate.
 
 ## 1. Cách A: Copilot Chat + memory (cách chính)
 
@@ -56,9 +56,10 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
    Prompt memory và hợp đồng trả lời bảo Copilot đọc bản `.md` và coi file nguồn là bản gốc có thẩm quyền.
 
    Công cụ cũng thêm hợp đồng trả lời KOA,
-   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: quy tắc vận hành và khung
-   trả lời (dòng đầu, các phần cuối bài, kiểm ngày, rủi ro bảo mật). Prompt 3 bên dưới bảo Copilot làm theo file này,
-   nên Copilot Chat trả lời cùng khung với agent.
+   `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md` (quy tắc vận hành, chế độ
+   đầu ra, quy tắc viết, cổng chất lượng đầu ra, khung kiểm toán, kiểm ngày, rủi ro bảo mật), và bốn mẫu tài liệu trong
+   `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`. Prompt 3 bên dưới bảo Copilot làm theo, nên Copilot
+   Chat trả lời giống agent.
 2. Tải thư mục chứa ba thư mục gốc và manifest (công cụ in đường dẫn ở mục `manifest`) lên OneDrive (SharePoint cá
    nhân), ví dụ `Documents/KOA_core`. Copilot không đọc bên trong ZIP, nên hãy tải các file lên.
 3. Để file ZIP gốc và SHA-256 của nó cạnh thư mục; hash đó giúp Copilot nhận đúng baseline.
@@ -89,9 +90,12 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    For important work run Context, Discover, Analyze, Challenge, Generate, Independent Review, Final QA. A material
    change goes Decision/CR, Business Rule, Flow, API, Data, Source, Test, Evidence; mark impacted artifacts stale.
    While mandatory inputs are OPEN or HOLD, produce only labelled CANDIDATE drafts; silence is not confirmation and
-   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Start important answers with tier,
-   stage, gates, baseline and status, and end with confirmed, candidates, assumptions, open items, blockers, evidence
-   and next steps. Compare dates with today and flag passed deadlines. Architecture answers include security risks.
+   missing evidence is not PASS; never close OPEN or CANDIDATE items yourself. Pick the output mode by reader: Brief
+   for my manager or customers (at most 250 words, conclusion and status first, decision needed, 3-5 key points, up to
+   3 risks, next step, no internal ids); Working by default (at most 400 words, answer first, at most 3 open items, one
+   status line); Audit with the full frame only when I ask or for risky changes. Say each fact once, in plain
+   language. Before answering, run the 13-check output quality gate and show one line "QA: passed n/13". Compare dates
+   with today and flag passed deadlines. Architecture answers include security risks.
    ```
 
    **Prompt 3: KOA nằm ở đâu**
@@ -102,7 +106,8 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    or date, and use one canonical baseline per project. If the link does not open, look for the exact folder name
    under <PARENT_FOLDER>; never use another folder with the same name or an unverified package. If access is denied,
    tell me and do not claim you read it. For every KOA task, read and follow KOA_RESPONSE_CONTRACT.md in
-   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder. For files that are not Markdown,
+   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts of that folder, and write documents with the templates
+   in 00_COS_Core/11_Artifact_Contracts_Templates/output_templates. For files that are not Markdown,
    read the .md version next to them. COS material, if I keep any, is at
    <COS_FOLDER_PATH> and is never a fallback.
    ```
@@ -113,21 +118,23 @@ trên hoặc ngắn hơn, gửi từng cái một, và kiểm tra mỗi memory �
 
 1. Sau mỗi prompt Copilot hiện **Memory updated**.
 2. Hỏi "Bạn nhớ gì về KOA?" Câu trả lời phải nêu KOA là authority, COS chỉ là lịch sử, KORA không phải baseline, các
-   quy tắc vận hành, thư mục KOA và hợp đồng trả lời. Sau đó hỏi "Mở KOA_RESPONSE_CONTRACT.md và liệt kê các phần" để
-   kiểm tra Copilot đọc được file.
+   quy tắc vận hành, các chế độ đầu ra, thư mục KOA và hợp đồng trả lời. Sau đó hỏi "Mở KOA_RESPONSE_CONTRACT.md và
+   liệt kê các phần" để kiểm tra Copilot đọc được file: danh sách phải có Output modes và Output quality gate.
 3. Hoặc mở **... Settings and more** > **Chat settings** > **Personalization** > **Manage saved memories** và đọc ba
    mục. Nếu một mục bị cắt hoặc gộp sai, xóa nó rồi gửi lại prompt.
 
 ### 1.5 Dùng
 
 Hỏi trong bất kỳ phiên Copilot Chat nào. Nêu dự án, phiên bản và phạm vi, và dùng prompt template trong
-[hướng dẫn sử dụng](su-dung.md#prompt-template). Copilot tự quyết lúc nào dùng memory, nên khi câu trả lời thiếu khung
-hoặc gate, thêm "Apply KOA" vào câu hỏi.
+[hướng dẫn sử dụng](su-dung.md#prompt-template). Nói rõ ai đọc ("báo cáo sếp", "cho nhóm", "kiểm toán đầy đủ") để
+chọn chế độ. Copilot tự quyết lúc nào dùng memory, nên khi câu trả lời quá dài hoặc bỏ sót quy tắc, thêm "Apply KOA"
+vào câu hỏi.
 
 ### 1.6 Cập nhật hoặc gỡ
 
 Khi thư mục hoặc hash của gói đổi, xóa memory cũ rồi gửi lại prompt 3. Khi repo này đổi hợp đồng trả lời (xem
-CHANGELOG), tải `koa/contract/KOA_RESPONSE_CONTRACT.md` mới đè lên bản trong thư mục KOA của bạn. Muốn thôi dùng KOA trong Copilot Chat, xóa ba
+CHANGELOG) hoặc các mẫu, tải `koa/contract/KOA_RESPONSE_CONTRACT.md` và `koa/templates/*.md` mới đè lên bản trong
+thư mục KOA của bạn, hoặc chạy lại `clean_core.py`. Muốn thôi dùng KOA trong Copilot Chat, xóa ba
 memory ở **Manage saved memories**. Trang của Microsoft:
 [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
 và [điều khiển memory cho admin](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
