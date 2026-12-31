@@ -28,20 +28,28 @@ lưu áp dụng cho mọi phiên Copilot Chat, nên KOA có mặt bất cứ khi
 
 ### 1.2 Đưa KOA lên OneDrive
 
-1. Chỉ chép phần lõi KOA chung, không bao giờ chép hồ sơ dự án hay tài liệu khách hàng:
+1. Build một bản sạch của gói KOA, không có hồ sơ dự án hay tài liệu khách hàng:
 
    ```bash
    python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
    ```
 
    `my-terms.txt` là danh sách riêng của bạn, mỗi dòng một từ: tên dự án, tên khách hàng và công ty, tên máy chủ nội bộ.
-   Không đưa file này vào git. Công cụ chỉ chép `00_COS_Core` và bỏ mọi file có nhắc một từ trong danh sách hoặc có địa
-   chỉ email. Công cụ cũng thêm hợp đồng trả lời KOA,
+   Không đưa file này vào git. Bản build có cùng cấu trúc với gói của bạn:
+
+   | Thư mục hoặc file | Chứa gì |
+   |---|---|
+   | `00_COS_Core/` | Phần lõi của gói, giữ nguyên thư mục và tên file; file nhắc một từ trong danh sách hoặc có địa chỉ email bị bỏ, nội dung các file còn lại giữ nguyên |
+   | `01_Active_Projects/` | Để trống, có README: tự thêm dự án của bạn nếu vị trí này được phép lưu |
+   | `02_Reference_Knowledge/` | Để trống, có README: thêm tài liệu tham khảo theo cùng cách |
+   | `KOA_CLEAN_MANIFEST.json` | Mọi file trong bản build kèm kích thước và SHA-256; file bị bỏ chỉ được đếm |
+
+   Công cụ cũng thêm hợp đồng trả lời KOA,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: quy tắc vận hành và khung
    trả lời (dòng đầu, các phần cuối bài, kiểm ngày, rủi ro bảo mật). Prompt 3 bên dưới bảo Copilot làm theo file này,
    nên Copilot Chat trả lời cùng khung với agent.
-2. Tải thư mục công cụ tạo ra lên OneDrive (SharePoint cá nhân), ví dụ `Documents/KOA_core`. Copilot không đọc bên
-   trong ZIP, nên hãy tải các file lên.
+2. Tải thư mục chứa ba thư mục gốc và manifest (công cụ in đường dẫn ở mục `manifest`) lên OneDrive (SharePoint cá
+   nhân), ví dụ `Documents/KOA_core`. Copilot không đọc bên trong ZIP, nên hãy tải các file lên.
 3. Để file ZIP gốc và SHA-256 của nó cạnh thư mục; hash đó giúp Copilot nhận đúng baseline.
 4. Chép đường dẫn thư mục: trong OneDrive, chọn thư mục > **Details** > **Path**.
 

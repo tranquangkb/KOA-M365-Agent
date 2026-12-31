@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy only the generic KOA core out of a KOA package ZIP, for use as the agent's SharePoint knowledge.
+"""Build a clean KOA folder from a KOA package ZIP, for your OneDrive or SharePoint (Copilot Chat or the agent).
 
   python tools/clean_core.py KOA.zip OUT_DIR --terms my-terms.txt
 
@@ -12,6 +12,10 @@
 - Adds the KOA response contract (koa/contract/KOA_RESPONSE_CONTRACT.md in this repo) to
   00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/, so Copilot Chat can read the same answer rules as
   the agent.
+- Keeps the package's three root folders: 00_COS_Core (cleaned), and 01_Active_Projects and 02_Reference_Knowledge
+  created empty with a README.md each, for you to add your own projects and reference material.
+- Writes KOA_CLEAN_MANIFEST.json next to the three folders: every file written, with its size and SHA-256 (left-out
+  files are only counted, never named).
 - Writes OUT_DIR/clean_core_report.json with what was copied and how many files were left out (no file names).
 The ZIP itself is not changed. Nothing in the ZIP is run.
 """
@@ -27,6 +31,26 @@ import zipfile
 
 CONTRACT = pathlib.Path(__file__).resolve().parent.parent / "koa" / "contract" / "KOA_RESPONSE_CONTRACT.md"
 CONTRACT_DIR = ("00_COS_Core", "11_Artifact_Contracts_Templates", "prompt_contracts")
+import hashlib
+
+ROOTS_README = {
+    "01_Active_Projects": (
+        "# 01_Active_Projects\n\n"
+        "Project workspace: put one folder per project here, with its scope, lifecycle, sources, decisions, artifacts,\n"
+        "tests and evidence. This clean KOA build ships it empty; add only projects you are allowed to store in this\n"
+        "location, and follow your organization's rules for customer data.\n\n"
+        "Không gian dự án: mỗi dự án một thư mục, gồm phạm vi, lifecycle, nguồn, quyết định, artifact, kiểm thử và bằng\n"
+        "chứng. Bản build sạch này để trống; chỉ thêm dự án bạn được phép lưu ở đây và theo quy định của tổ chức về dữ liệu\n"
+        "khách hàng.\n"
+    ),
+    "02_Reference_Knowledge": (
+        "# 02_Reference_Knowledge\n\n"
+        "Reusable knowledge: sources, patterns and lessons with provenance and applicability. This clean KOA build ships\n"
+        "it empty; add reference material you are allowed to store in this location.\n\n"
+        "Tri thức dùng lại: nguồn, mẫu và bài học kèm provenance và phạm vi áp dụng. Bản build sạch này để trống; thêm tài\n"
+        "liệu tham khảo bạn được phép lưu ở đây.\n"
+    ),
+}
 EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -71,8 +95,22 @@ def main() -> int:
     contract = out.joinpath(*(core_root or ()), *CONTRACT_DIR, CONTRACT.name)
     contract.parent.mkdir(parents=True, exist_ok=True)
     contract.write_bytes(CONTRACT.read_bytes())
+    base = out.joinpath(*(core_root or ()))
+    for root, text in ROOTS_README.items():
+        (base / root).mkdir(parents=True, exist_ok=True)
+        (base / root / "README.md").write_text(text, encoding="utf-8")
+    files = sorted(f for f in base.rglob("*") if f.is_file() and f.name != "KOA_CLEAN_MANIFEST.json")
+    manifest = {
+        "kind": "KOA clean build",
+        "roots": ["00_COS_Core", *ROOTS_README],
+        "files": [{"path": f.relative_to(base).as_posix(), "size": f.stat().st_size,
+                   "sha256": hashlib.sha256(f.read_bytes()).hexdigest()} for f in files],
+        "left_out_for_terms_or_email": left_out,
+    }
+    (base / "KOA_CLEAN_MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     report = {"copied": copied, "left_out_for_terms_or_email": left_out, "terms_used": len(terms),
-              "response_contract": contract.relative_to(out).as_posix()}
+              "response_contract": contract.relative_to(out).as_posix(),
+              "manifest": (base / "KOA_CLEAN_MANIFEST.json").relative_to(out).as_posix(), "files_in_manifest": len(files)}
     (out / "clean_core_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report))
     return 0

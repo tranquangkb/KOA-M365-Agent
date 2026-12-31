@@ -29,20 +29,29 @@ tenant.
 
 ### 1.2 Put KOA in your OneDrive
 
-1. Copy only the generic KOA core, never project packs or customer material:
+1. Build a clean copy of your KOA package, without project packs or customer material:
 
    ```bash
    python tools/clean_core.py KOA.zip KOA_core --terms my-terms.txt
    ```
 
    `my-terms.txt` is your own private list, one term per line: project names, customer and company names, internal
-   host names. Keep it out of git. The tool copies `00_COS_Core` only and leaves out every file that names a term or
-   holds an e-mail address. It also adds the KOA response contract,
+   host names. Keep it out of git. The build has the same layout as your package:
+
+   | Folder or file | What it holds |
+   |---|---|
+   | `00_COS_Core/` | The package's core, same folders and file names; files that name a term or hold an e-mail address are left out, and the text of the rest is unchanged |
+   | `01_Active_Projects/` | Empty, with a README: add your own projects here if this location may hold them |
+   | `02_Reference_Knowledge/` | Empty, with a README: add reference material the same way |
+   | `KOA_CLEAN_MANIFEST.json` | Every file in the build with its size and SHA-256; left-out files are only counted |
+
+   It also adds the KOA response contract,
    `00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md`: the operating rules and the
    answer frame (header line, closing parts, date check, security risks). Prompt 3 below tells Copilot to follow it, so
    Copilot Chat answers in the same frame as the agent.
-2. Upload the folder it writes to your OneDrive (your personal SharePoint), for example `Documents/KOA_core`. Copilot
-   does not read inside a ZIP, so upload the files.
+2. Upload the folder that holds the three root folders and the manifest (the tool prints its path as `manifest`) to
+   your OneDrive (your personal SharePoint), for example `Documents/KOA_core`. Copilot does not read inside a ZIP, so
+   upload the files.
 3. Keep the original ZIP and its SHA-256 next to it; that hash is how Copilot tells the right baseline apart.
 4. Copy the folder's path: in OneDrive, select the folder > **Details** > **Path**.
 

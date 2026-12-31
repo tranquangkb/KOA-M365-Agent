@@ -117,6 +117,28 @@ def main() -> int:
     s_body = intake[intake.index("## Operating rules"):intake.index("## Lifecycle phase")].rstrip("\n") if "## Operating rules" in intake else ""
     check(c_body == s_body, "KOA_RESPONSE_CONTRACT.md matches the operating rules and answer frame in koa-intake")
 
+    # clean_core.py builds the three root folders, the response contract and the manifest (sample ZIP, no real data)
+    import tempfile
+    import zipfile
+    with tempfile.TemporaryDirectory() as tmp:
+        t = pathlib.Path(tmp)
+        with zipfile.ZipFile(t / "sample.zip", "w") as z:
+            z.writestr("PKG/00_COS_Core/README.md", "generic core")
+            z.writestr("PKG/00_COS_Core/private.md", "mentions samplecorp")
+            z.writestr("PKG/01_Active_Projects/p/readme.md", "project data")
+        (t / "terms.txt").write_text("samplecorp\n", encoding="utf-8")
+        run = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "clean_core.py"), str(t / "sample.zip"),
+                              str(t / "out"), "--terms", str(t / "terms.txt")], capture_output=True, text=True)
+        base = t / "out" / "PKG"
+        man = json.loads((base / "KOA_CLEAN_MANIFEST.json").read_text(encoding="utf-8")) if (base / "KOA_CLEAN_MANIFEST.json").exists() else {}
+        paths = {f["path"] for f in man.get("files", [])}
+        check(run.returncode == 0
+              and all((base / r).is_dir() for r in ("00_COS_Core", "01_Active_Projects", "02_Reference_Knowledge"))
+              and "00_COS_Core/11_Artifact_Contracts_Templates/prompt_contracts/KOA_RESPONSE_CONTRACT.md" in paths
+              and "00_COS_Core/private.md" not in paths and not (base / "01_Active_Projects" / "p").exists()
+              and man.get("left_out_for_terms_or_email") == 1,
+              "clean_core.py keeps the three root folders, adds the contract, drops listed terms and project data, writes the manifest")
+
     # Skills
     skills = da.get("agent_skills", [])
     check(0 < len(skills) <= LIMITS["skills"], f"{len(skills)} skills (max {LIMITS['skills']})")
