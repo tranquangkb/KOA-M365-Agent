@@ -5,6 +5,28 @@ Based on ISO/IEC/IEEE 15289 (content of life-cycle information items), which sor
 and gives each a minimum content. Pick the type first, then fill only its sections. Mode: Working by default; Audit when
 the document is a formal record for review or acceptance. Leave out empty sections.
 
+Document control: when the document is saved as a file, put this front matter at the very top, name the file
+`DOC-<nnn>_v<version>_<short-name>.md`, and keep the revision history as its last section (KOA knowledge standard,
+section 7). Each new version is a new file; an approved version is never edited, and old versions are kept. In a
+Brief, the front matter stays in the file header, not in the text the reader sees.
+
+```yaml
+---
+id: DOC-<nnn>
+type: document
+doc_kind: work-document
+title: <title>
+project: <project>
+version: 0.1.0
+status: DRAFT
+owner: <role>
+updated: <YYYY-MM-DD>
+change_reason: <why this version exists>
+based_on: [<item id>@<item version>]
+source_docs: [<SRC id or DOC-nnn@version>]
+---
+```
+
 ---
 
 **Header (every type):** title · type · version · status (<draft | candidate | confirmed>) · owner · date · scope.
@@ -27,3 +49,9 @@ Rules for every type:
 
 <Based on: sources named, with date.>
 Status: <draft | candidate | confirmed> · Open: <n> · Sources: <n> read, <n> not verified · QA: <passed>/<total>
+
+## Revision history
+
+| Version | Date | Author | Change | Approved by |
+|---|---|---|---|---|
+| 0.1.0 | <YYYY-MM-DD> | <role> | First draft | none |

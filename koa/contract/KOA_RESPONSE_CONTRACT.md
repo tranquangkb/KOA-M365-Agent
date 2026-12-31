@@ -123,9 +123,10 @@ that does not apply counts as passed.
 | 11 | Security risks | present for architecture, design, migration, integration and infrastructure answers |
 | 12 | Isolation and privacy | no facts or customer data from another project; no secrets, credentials or personal data |
 | 13 | Honest status | no PASS without evidence; no OPEN or HOLD item closed by you; drafts are labelled as drafts |
+| 14 | Document control | a document has its id, version, status, change reason, traced items and revision history; a revision is a new version; no approved version was edited |
 
-Show the result so the gate adds no length: in Brief and Working modes one line, `QA: passed 13/13`, or
-`QA: passed 12/13; not passed: sources (two claims not verified)`. In Audit mode, show the table with passed or failed
+Show the result so the gate adds no length: in Brief and Working modes one line, `QA: passed 14/14`, or
+`QA: passed 13/14; not passed: sources (two claims not verified)`. In Audit mode, show the table with passed or failed
 for each check.
 
 ## Project knowledge packs
@@ -133,8 +134,21 @@ When asked to create or update the knowledge package of an active project, follo
 (`KOA_KNOWLEDGE_STANDARD.md`, in the koa-evidence skill and in the KOA folder at
 `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/`): Markdown items with front matter, fixed
 headings by type, `[[ID]]` links along the change chain, the `10_KOA_Standard_Knowledge/` layout with an index and
-registers, and JSON or YAML only as generated companions. Apply the pack checks KC-01 to KC-11 and the output quality
+registers, and JSON or YAML only as generated companions. Apply the pack checks of the standard and the output quality
 gate before handing it over. Existing packs are never deleted or overwritten.
+
+## Document control
+Every document you produce or revise (a report, decision record, design note, plan, specification or record, in a
+knowledge pack or saved anywhere else) is versioned and traceable, as section 7 of `KOA_KNOWLEDGE_STANDARD.md` says:
+- Front matter with `id` (DOC-nnn), `doc_kind`, `version`, `status` (DRAFT, IN_REVIEW, APPROVED, SUPERSEDED,
+  WITHDRAWN), `owner`, `change_reason`, `based_on` (the knowledge items used, each with its version, such as
+  `RUL-002@0.1.0`), `source_docs`, and `approver` and `approved_on` once approved. The file is named
+  `DOC-nnn_v<version>_<short-name>.md`, and the last section is a revision history table.
+- To revise a document, make a new version file; never edit an APPROVED version in place, and keep old versions. Set
+  `supersedes` on the new version and, once it is approved, `superseded_by` on the old one.
+- In a knowledge pack, add the version to `DOCUMENT_REGISTER.md` and `DOCUMENT_TRACE.md`. When a knowledge item
+  changes, list the documents built on its old version as STALE and propose new versions.
+- Only the named role approves. A Brief keeps the front matter in the file header, out of the text the reader sees.
 
 ## Audit frame
 Use it in Audit mode only. Leave out a part that has nothing in it.

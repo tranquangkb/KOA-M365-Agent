@@ -30,7 +30,7 @@ TEMPLATE_NAMES = ("KOA_TEMPLATE_DECISION_RECORD.md", "KOA_TEMPLATE_DESIGN_NOTE.m
 KN_TEMPLATES = tuple(f"KOA_KN_{n}.md" for n in (
     "PROFILE", "REQUIREMENT", "DECISION", "RULE", "FLOW", "API", "DATA", "COMPONENT", "TEST", "EVIDENCE", "GLOSSARY",
     "00_INDEX", "SOURCE_REGISTER", "RAID_REGISTER", "GAP_REGISTER", "ARTIFACT_REGISTER", "LESSONS", "GATE_RESULTS",
-    "REVIEW_REPORT", "TRACE_MATRIX"))
+    "REVIEW_REPORT", "TRACE_MATRIX", "DOCUMENT", "DOCUMENT_REGISTER", "DOCUMENT_TRACE"))
 LIMITS = {
     "instructions": 8000, "name": 100, "description": 1000, "starters": 12, "disclaimer": 500,
     "skills": 8, "skill_chars": 20000, "skill_files": 350, "skill_depth": 3, "package_bytes": 10 * 1024 * 1024,
@@ -126,8 +126,8 @@ def main() -> int:
     for name in ("## Output modes", "## Writing rules", "## Document templates", "## Output quality gate", "## Audit frame"):
         check(name in c_body, f"the response contract has the section {name[3:]}")
     gate_rows = re.findall(r"^\| (\d+) \|", c_body[c_body.index("## Output quality gate"):c_body.index("## Audit frame")], re.M)
-    check(gate_rows == [str(i) for i in range(1, 14)], f"the output quality gate has 13 numbered checks ({len(gate_rows)} found)")
-    check("n/13" in (APP / "instruction.txt").read_text(encoding="utf-8"), "the agent instruction names the 13-check quality gate")
+    check(gate_rows == [str(i) for i in range(1, 15)], f"the output quality gate has 14 numbered checks ({len(gate_rows)} found)")
+    check("n/14" in (APP / "instruction.txt").read_text(encoding="utf-8"), "the agent instruction names the 14-check quality gate")
 
     # Output document templates: one source in koa/templates, the same bytes in the koa-intake skill, each named in the
     # contract and each ending with the quality gate line
@@ -136,8 +136,9 @@ def main() -> int:
     for f in tpl_src:
         copy = APP / "skills" / "koa-intake" / "templates" / f.name
         body = f.read_text(encoding="utf-8")
-        check(copy.exists() and copy.read_bytes() == f.read_bytes() and f.name in c_body and "QA:" in body,
-              f"{f.name} is in koa-intake, named in the contract and ends with the QA line")
+        check(copy.exists() and copy.read_bytes() == f.read_bytes() and f.name in c_body and "QA:" in body
+              and "## Revision history" in body and "doc_kind:" in body and "based_on:" in body,
+              f"{f.name} is in koa-intake, named in the contract, has document control and the QA line")
 
     # KOA Markdown knowledge standard: one source in koa/knowledge, the same bytes in the koa-evidence skill, a template
     # for every type and register, and a made-up example pack that passes tools/check_knowledge.py
@@ -152,6 +153,8 @@ def main() -> int:
               for f in kfiles), "the koa-evidence skill carries the same knowledge standard and templates")
     check("KOA_KNOWLEDGE_STANDARD.md" in c_body and "## Project knowledge packs" in c_body,
           "the response contract tells KOA to write project packs in the knowledge standard")
+    check("## Document control" in c_body and "never edit an APPROVED version" in c_body,
+          "the response contract tells KOA to version and trace every document it produces")
     for kind, (prefix, _, heads, _, _, _) in ck.TYPES.items():
         tpl = (kdir / "templates" / f"KOA_KN_{kind.upper()}.md").read_text(encoding="utf-8")
         tfm, tbody = ck.front_matter(tpl)
@@ -176,6 +179,21 @@ def main() -> int:
         failed = {k for k, v in ck.run(broken).errors.items() if v}
         check({"KC-04", "KC-06", "KC-09", "KC-10", "KC-11"} <= failed,
               f"check_knowledge.py catches a wrong trace link, a test without evidence and a missing heading ({sorted(failed)})")
+    with tempfile.TemporaryDirectory() as tmp:
+        docs = pathlib.Path(tmp) / "pack"
+        shutil.copytree(example, docs)
+        approved = next((docs / "05_Artifacts" / "documents").glob("DOC-001_v1.1.0*.md"))
+        approved.write_text(approved.read_text(encoding="utf-8").replace("HTTPS only", "HTTP allowed"), encoding="utf-8")
+        next((docs / "05_Artifacts" / "documents").glob("DOC-001_v1.0.0*.md")).unlink()
+        rul = next((docs / "02_Knowledge").glob("RUL-002*.md"))
+        rul.write_text(rul.read_text(encoding="utf-8").replace("version: 0.1.0", "version: 0.2.0"), encoding="utf-8")
+        pk = ck.run(docs, write=True)
+        msgs = " ".join(pk.errors["KC-14"] + pk.errors["KC-15"])
+        check("changed in place" in msgs and "file is gone" in msgs and "STALE" in msgs,
+              "check_knowledge.py catches an approved document edited in place, a deleted version and a stale document, "
+              "even after --write")
+    check(len(pack.docs) >= 3 and {d["fm"].get("status") for d in pack.docs.values()} >= {"APPROVED", "SUPERSEDED"},
+          f"the example pack has versioned documents ({len(pack.docs)} versions)")
 
     # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
     # keeps only md, json and yaml by default (other formats only as their Markdown version, listed in the manifest),

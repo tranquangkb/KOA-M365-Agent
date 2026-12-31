@@ -33,10 +33,13 @@ files. Existing packs are not changed or deleted; a new or updated pack is writt
   02_Knowledge/REQ-*.md RUL-*.md FLW-*.md API-*.md DAT-*.md CMP-*.md
   02_Knowledge/GLOSSARY.md                 terms (GLO)
   03_Traceability/TRACE_MATRIX.md          the trace links, one row per link
+  03_Traceability/DOCUMENT_TRACE.md        which document versions use which items (CURRENT, STALE)
   04_Decisions_Risks_Gaps/DEC-*.md         decisions and change requests (ADR form)
   04_Decisions_Risks_Gaps/RAID_REGISTER.md risks, assumptions, issues, dependencies
   04_Decisions_Risks_Gaps/GAP_REGISTER.md  gaps and unknowns
   05_Artifacts/ARTIFACT_REGISTER.md        produced artifacts (ART)
+  05_Artifacts/DOCUMENT_REGISTER.md        every version of every document (DOC)
+  05_Artifacts/documents/DOC-*_v*.md       documents, one file per version
   06_Lessons_Reuse/LESSONS.md              lessons and applicability (LSN)
   07_Assurance/TST-*.md                    tests
   07_Assurance/GATE_RESULTS.md             gate results
@@ -128,12 +131,59 @@ Registers are Markdown tables. The first column is the row id.
 | ARTIFACT_REGISTER.md | ART | Id, Artifact, Location, SHA-256, Status, Trace |
 | LESSONS.md | LSN | Id, Lesson, Applies to, Promotion status |
 | GATE_RESULTS.md | (gate id) | Gate, Subject, Status, Evidence, Date |
+| DOCUMENT_REGISTER.md | (DOC id, version) | Document, Version, Status, Title, File, Content SHA-256, Based on |
+| DOCUMENT_TRACE.md | (item, document) | Item, Item version, Document, Document version, Trace status |
 | REVIEW_REPORT.md | none | front matter and the headings Subject, Reviewer, Findings, Conclusion |
 
 A source needs a location (package-relative path or immutable external identifier) and a SHA-256 (64 hex
 characters) or a stated identifier. A source that cannot be opened has Access `NO_ACCESS` and stays an open item.
 
-## 7. Pack checks
+## 7. Documents: traceability and versions
+
+A document is anything KOA writes for people to read or approve: a report, a decision record, a design note, a plan,
+a specification, a review record. Knowledge items hold the facts; documents are built from them.
+
+**Files.** Every version is its own file in `05_Artifacts/documents/`, named `DOC-007_v1.2.0_<short-name>.md`.
+Versions follow `MAJOR.MINOR.PATCH`: MAJOR for a change in meaning or scope, MINOR for added content, PATCH for
+wording.
+
+**Front matter.**
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | `DOC-nnn`, the same for every version of the document |
+| `type` | yes | `document` |
+| `doc_kind` | yes | report-brief, decision-record, design-note, work-document or other (the output templates) |
+| `title`, `project`, `owner`, `updated` | yes | as for items |
+| `version` | yes | this version |
+| `status` | yes | DRAFT, IN_REVIEW, APPROVED, SUPERSEDED or WITHDRAWN |
+| `change_reason` | yes | why this version exists, in one line |
+| `based_on` | yes | the knowledge items it is built on, each with the version used: `RUL-002@0.1.0` |
+| `source_docs` | no | source ids (`SRC-…`) and other documents (`DOC-004@2.0.0`) it draws on |
+| `approver`, `approved_on` | for APPROVED | role and date of the approval |
+| `supersedes`, `superseded_by` | `superseded_by` for SUPERSEDED | other versions of the same document: `DOC-007@1.1.0` |
+
+**Revision history.** The last heading of every version is `## Revision history`, a table with the columns Version,
+Date, Author, Change, Approved by, and a row for every version up to this one.
+
+**Rules.**
+- An APPROVED, SUPERSEDED or WITHDRAWN version is never edited in place. To change it, copy it to a new version,
+  change the copy and set `supersedes`. When the new version is approved, set the old one to SUPERSEDED with
+  `superseded_by`; only `status`, `superseded_by` and `updated` may change on an old version.
+- Old versions are kept, never deleted.
+- At most one version of a document is APPROVED at a time; the latest version is never SUPERSEDED.
+- `DOCUMENT_REGISTER.md` lists every version with a content hash. `tools/check_knowledge.py --write` keeps the hash
+  recorded when a version became APPROVED, so an edit in place or a deleted version fails the checks.
+
+**Traceability and impact.** `based_on` links a document version to the exact item versions it used.
+`DOCUMENT_TRACE.md` shows the reverse view: for each item, the document versions that use it. When an item gets a new
+version, every DRAFT, IN_REVIEW or APPROVED document built on the old version is STALE: make a new document version
+that uses the new item version, or record why it still holds. SUPERSEDED and WITHDRAWN versions are HISTORICAL.
+
+A document written outside a pack (an answer saved as a file) carries the same front matter and revision history; its
+`based_on` names the sources or items it used.
+
+## 8. Pack checks
 
 `tools/check_knowledge.py <pack>` runs these checks. Copilot cannot run it: when KOA writes a pack in Copilot, it
 applies the same checks itself and reports them in the output quality gate line.
@@ -152,3 +202,6 @@ applies the same checks itself and reports them in the output quality gate line.
 | KC-10 | `00_INDEX.md` and `TRACE_MATRIX.md` match the items (rebuild them with `--write`) |
 | KC-11 | Each `_machine/<id>.json` matches its item's front matter |
 | KC-12 | No term from a private terms file appears (`--terms`, optional) |
+| KC-13 | Documents have id, kind, version, status, change reason, `based_on`, the file name convention and a revision history covering every earlier version |
+| KC-14 | Document versions: at most one APPROVED, superseded links to an existing later version, no approved version edited in place, no version deleted |
+| KC-15 | Document links resolve, no live document is STALE, and `DOCUMENT_REGISTER.md` and `DOCUMENT_TRACE.md` are current |

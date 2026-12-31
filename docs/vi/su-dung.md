@@ -42,9 +42,13 @@ A, trong thư mục KOA của bạn, nơi prompt memory 2 và 3 bảo Copilot d�
    **rủi ro bảo mật**.
 8. Trước khi trả lời, agent chạy **cổng chất lượng đầu ra** gồm 13 mục (chế độ và người đọc, mẫu, độ dài, kết luận
    trước, ngôn ngữ dễ hiểu, không mã nội bộ trong Báo cáo, không lặp, phân biệt sự thật và giả định, nguồn, ngày
-   tháng, rủi ro bảo mật, tách dự án và riêng tư, trạng thái trung thực). Mục nào trượt thì sửa lại; cuối bài chỉ có
-   một dòng `QA: passed 13/13`, bảng đầy đủ chỉ hiện ở chế độ Kiểm toán.
+   tháng, rủi ro bảo mật, tách dự án và riêng tư, trạng thái trung thực, kiểm soát tài liệu). Mục nào trượt thì sửa
+   lại; cuối bài chỉ có một dòng `QA: passed 14/14`, bảng đầy đủ chỉ hiện ở chế độ Kiểm toán.
 9. Agent không sinh hay promote sản phẩm khi đầu vào cần thiết còn OPEN hoặc HOLD, trừ bản nháp gắn nhãn CANDIDATE.
+10. Mọi tài liệu agent viết hoặc sửa đều có **mã, phiên bản và trạng thái** (DRAFT, IN_REVIEW, APPROVED, SUPERSEDED,
+    WITHDRAWN), lý do thay đổi, danh sách mục knowledge kèm phiên bản mà nó dựa vào, và bảng lịch sử sửa đổi. Sửa tài
+    liệu là tạo file phiên bản mới; bản đã duyệt không sửa tại chỗ và bản cũ được giữ. Khi một mục knowledge đổi, các
+    tài liệu dựa trên phiên bản cũ của nó bị đánh dấu lỗi thời (STALE).
 
 Agent chuẩn bị, con người quyết định. Agent không phê duyệt, phát hành hay sửa file. Với việc T3, agent soạn danh sách
 thay đổi và kế hoạch; người có thẩm quyền hoặc runner thực hiện.
@@ -107,6 +111,7 @@ Copilot Chat (cách A) và trong agent (cách B).
 | UC-12 | SHA-256 của file | T1 | Code Interpreter |
 | UC-13 | Báo cáo cho cấp trên (chế độ Báo cáo) | T1-T2 | koa-intake (mẫu báo cáo ngắn) |
 | UC-14 | Gói knowledge cho dự án đang chạy | T2 | koa-evidence (chuẩn knowledge) |
+| UC-15 | Sửa tài liệu thành phiên bản mới | T2 | koa-change, koa-evidence (kiểm soát tài liệu) |
 
 UC-01 là chào hỏi hoặc cảm ơn (T0), không cần template.
 
@@ -207,5 +212,11 @@ và hạn, 3-5 ý chính, rủi ro chính, bước tiếp theo. Không dùng mã
 Tạo gói knowledge KOA cho <dự án> trong 01_Active_Projects/<Dự_án>/10_KOA_Standard_Knowledge, theo
 KOA_KNOWLEDGE_STANDARD.md và các mẫu của nó. Nguồn: <file hoặc thư mục>. Ghi mọi nguồn kèm hash vào sổ nguồn, để mục
 mới ở CANDIDATE, nối các mục theo chuỗi thay đổi, và liệt kê các kiểm tra gói chưa áp dụng được.
+```
+
+**UC-15 Sửa tài liệu**
+```text
+Sửa <DOC-nnn> phiên bản <x.y.z>: <thay đổi cần làm>. Tạo phiên bản mới, không sửa bản cũ, ghi lý do thay đổi, cập
+nhật based_on theo phiên bản mục hiện tại và bảng lịch sử sửa đổi, rồi liệt kê tài liệu khác bị ảnh hưởng.
 ```
 

@@ -104,8 +104,10 @@ SHA-256 của file ZIP KOA, `<COS_FOLDER_PATH>` là thư mục COS cũ (xóa câ
    for my manager or customers (at most 250 words, conclusion and status first, decision needed, 3-5 key points, up to
    3 risks, next step, no internal ids); Working by default (at most 400 words, answer first, at most 3 open items, one
    status line); Audit with the full frame only when I ask or for risky changes. Say each fact once, in plain
-   language. Before answering, run the 13-check output quality gate and show one line "QA: passed n/13". Compare dates
-   with today and flag passed deadlines. Architecture answers include security risks.
+   language. Every document gets an id, a version, a status, a change reason, the item versions it is built on and a
+   revision history; revise by a new version, never edit an approved one. Before answering, run the 14-check output
+   quality gate and show one line "QA: passed n/14". Compare dates with today and flag passed deadlines.
+   Architecture answers include security risks.
    ```
 
    **Prompt 3: KOA nằm ở đâu**

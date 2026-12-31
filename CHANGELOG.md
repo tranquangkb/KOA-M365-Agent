@@ -20,8 +20,8 @@ output that was hard to send to managers.
   `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`: report brief (BLUF, Minto pyramid, RAG status),
   decision record (ADR), design note (ISO/IEC/IEEE 42010, arc42 short form) and work document (ISO/IEC/IEEE 15289
   information item types).
-- Output quality gate: 13 pass/fail checks run before every answer and document; a failed check is revised; Brief and
-  Working show one line `QA: passed n/13`, Audit shows the full table. Final QA in koa-review uses it.
+- Output quality gate: 14 pass/fail checks run before every answer and document; a failed check is revised; Brief and
+  Working show one line `QA: passed n/14`, Audit shows the full table. Final QA in koa-review uses it.
 - UC-13 prompt template: report for a manager. Two new evaluation prompts (Brief and Audit).
 - `check_package.py`: checks for the new contract sections, the 13 gate checks, the templates and the standard-formats
   build.
@@ -38,7 +38,20 @@ output that was hard to send to managers.
 - The response contract and the koa-evidence skill tell KOA to write packs in this standard and apply the pack checks
   and the output quality gate. `clean_core.py` adds the standard and templates to
   `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/` (new files; existing packs untouched).
-- UC-14 prompt template; memory prompt 3 points to the standard. `check_package.py`: 113 checks.
+- UC-14 prompt template; memory prompt 3 points to the standard.
+- Document control for every document KOA produces or revises (section 7 of the knowledge standard and the response
+  contract): front matter with id `DOC-nnn`, kind, version, status (DRAFT, IN_REVIEW, APPROVED, SUPERSEDED,
+  WITHDRAWN), owner, approver and date, change reason, `based_on` item versions (`RUL-002@0.1.0`), source documents,
+  supersedes and superseded-by; one file per version (`DOC-nnn_v<version>_<name>.md`); a revision history table.
+  Approved versions are never edited in place and old versions are kept.
+- Document traceability in packs: `05_Artifacts/DOCUMENT_REGISTER.md` (every version with a content hash) and
+  `03_Traceability/DOCUMENT_TRACE.md` (which document versions use each item; CURRENT, STALE or HISTORICAL). A changed
+  item flags the documents built on its old version as STALE; koa-change lists them.
+- `check_knowledge.py` KC-13 to KC-15: document fields and revision history, version rules (one approved version, no
+  edit in place, no deleted version, even after `--write`), trace links, stale documents and current registers. The
+  four output templates and three new knowledge templates carry document control; the example pack has three document
+  versions. Output quality gate check 14 is document control. UC-15 prompt template; memory prompt 2 adds the rule.
+  `check_package.py`: 119 checks.
 
 ### Changed
 - The answer frame (header line and seven closing parts) is now the Audit frame, used only in Audit mode; empty parts
