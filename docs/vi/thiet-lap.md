@@ -55,6 +55,38 @@ bạn, và nếu muốn, chính phần lõi KOA.
 Agent chỉ được giao đúng vị trí này. Nếu không có vị trí, agent sẽ tìm trong mọi thứ người dùng mở được trên OneDrive
 và SharePoint, nên `tools/check_package.py` báo lỗi khi thiếu.
 
+### 3.1 Lưu KOA vào memory của Copilot (không bắt buộc)
+
+Agent đã mang KOA trong chỉ dẫn và skill của nó, nên không cần bước này agent vẫn chạy. Lưu KOA vào memory giúp
+Copilot Chat nhận ra KOA cả trong các cuộc chat thường. Memory là của từng người dùng: ai muốn thì tự gửi prompt cho
+mình. Microsoft không ghi rõ agent có đọc memory đã lưu hay không, nên đừng dựa vào memory cho các quy tắc của agent.
+
+1. Điền các chỗ trống rồi gửi prompt dưới đây trong Microsoft 365 Copilot Chat. Có thể sửa câu chữ, nhưng chỉ ghi cách
+   bạn làm việc; không đưa mật khẩu, tên khách hàng hay thông tin mật vào.
+
+   ```text
+   Hãy nhớ cách tôi làm việc: KOA (Knowledge Orchestration & Assurance Framework) là framework chuẩn của tôi cho
+   khảo sát, phân tích, kiến trúc, đề xuất và tài liệu dự án. KOA là authority mặc định cho việc mới. COS chỉ là
+   baseline lịch sử, chỉ dùng khi tôi yêu cầu so sánh, regression, replay, audit hoặc lineage review. KORA chỉ là tên
+   tạm, không phải baseline hay phiên bản framework. Thư mục KOA canonical của tôi là <KOA_FOLDER_PATH> (tên thư mục
+   <KOA_FOLDER_NAME>). Chọn baseline KOA theo vai trò và đúng SHA-256 <PACKAGE_SHA256>, không theo tên file, phiên bản
+   hay ngày. Nếu không mở được thư mục, tìm đúng tên thư mục trong <PARENT_FOLDER>; không dùng thư mục khác trùng tên
+   hay gói chưa kiểm hash. Nếu bị từ chối quyền truy cập, hãy báo tôi và không nói là đã đọc. Trước mỗi việc KOA, xác
+   định baseline, phạm vi, stage, gate và bằng chứng cần có; thiếu bằng chứng thì chưa đạt; tách riêng điều đã xác
+   nhận, candidate, giả định, mục mở và blocker.
+   ```
+
+   `<KOA_FOLDER_PATH>` là đường dẫn SharePoint hoặc OneDrive ở bước 4 bên trên, `<PACKAGE_SHA256>` là SHA-256 của file
+   ZIP KOA mà reviewer dùng làm baseline, `<PARENT_FOLDER>` là thư viện hoặc thư mục chứa nó.
+2. Copilot hiện **Memory updated** khi đã lưu.
+3. Kiểm tra: hỏi Copilot Chat "Bạn nhớ gì về KOA?", hoặc mở **... Settings and more** > **Chat settings** >
+   **Personalization** > **Manage saved memories**. Khi thư mục hoặc hash đổi, xóa memory cũ rồi gửi lại prompt.
+
+Nếu **Saved memories** đang tắt và bạn không bật được, admin đã tắt *Enhanced personalization* cho tenant; đó là quyết
+định của admin. Khi đó cứ dùng agent, hoặc dán đoạn trên vào đầu cuộc chat khi cần. Trang của Microsoft:
+[Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
+và [điều khiển memory cho admin](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
+
 ## 4. Cách A: Agents Toolkit
 
 ### 4.1 Cấu hình

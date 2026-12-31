@@ -784,5 +784,7 @@ Cần: đối chiếu S13, danh sách kiểm S14, rollback, các ràng buộc no
 - Nêu dự án, phiên bản, phạm vi và nguồn ngay trong câu hỏi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy thật (log, exit code, reviewer, hash); thiếu thì gate vẫn NOT_RUN.
 - Agent báo `BLOCKED_CONFLICT`, `HOLD` hoặc `NOT_RESOLVED` thì bước tiếp theo là quyết định của người có thẩm quyền.
+- Bài T2 và T3 có khung cố định: dòng đầu ghi tier, stage, gate, baseline, trạng thái; cuối bài có Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence, Next steps. Agent so ngày tháng với hôm nay và luôn có mục Security risks cho bài kiến trúc, thiết kế, migration, tích hợp.
+- Muốn Copilot Chat nhận ra KOA cả ngoài agent: lưu KOA vào memory của Copilot theo [thiết lập 3.1](thiet-lap.md#31-lưu-koa-vào-memory-của-copilot-không-bắt-buộc). Memory là của từng người và admin có thể tắt; agent vẫn chạy khi không có memory.
 - Mã gate có ba hệ: `Kxx-Gyy` (gate của module), `G00`-`G11` (gate thực thi trong tài liệu diễn giải), `COSK3-Gxx` (registry, CANDIDATE). Cùng số nhưng là gate khác nhau.
 - Không đưa dữ liệu khách hàng hay dự án vào vị trí SharePoint dùng chung cho agent nếu chưa được phép.
