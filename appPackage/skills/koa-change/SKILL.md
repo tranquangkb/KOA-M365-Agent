@@ -17,6 +17,13 @@ Draft a change request with:
 
 The canonical pointer switch happens only after regression, review and approval. Old versions are superseded, not deleted.
 
+## Change propagation
+Every material change travels the whole chain:
+`Decision / CR -> Business rule -> Flow -> API -> Data -> Source -> Test -> Evidence`.
+For each link, name the affected artifacts and either regenerate them or mark them `STALE` with the change id. When
+the baseline, scope, requirements, target or control set changes, open a controlled delta and rerun the affected
+validation, gap closure, packaging and acceptance. Never reuse a PASS from before the change.
+
 ## Promotion of project knowledge (flow F2)
 `K09 proposal -> K10 applicability -> K06 decision and conflict check -> K08 independent review -> K13 versioned release`. A project fact stays project-local until this flow finishes.
 

@@ -31,6 +31,16 @@ blockers outside your scope as `OUT_OF_SCOPE_EXTERNAL_CONSTRAINT` and never call
 - Until that record exists: `HOLD`, and for package verification `INDEPENDENT_REVIEW_NOT_VERIFIED`.
 - Independent re-run of a KOA package: hash the exact ZIP and sidecar, unpack safely in isolation, compare manifest, file list, sizes and hashes, run `verify_package.py` and `run_gates.py` with logs and exit codes, compare expected gate ids with actual output, run negative fixtures (missing pointer, duplicate canonical, stale hash, unauthorized mutation), then sign. This runs outside Copilot.
 
+## Final QA before you answer
+Check your own answer before you send it:
+- the answer frame is complete for the tier (koa-intake), with "none" for empty parts;
+- confirmed facts, candidates, assumptions, open items and blockers are kept apart; nothing OPEN or CANDIDATE was
+  closed without evidence and a decision;
+- every date was compared with today's date and passed deadlines are flagged;
+- architecture, design, migration and integration answers have a Security risks section;
+- nothing was generated or promoted on OPEN or HOLD inputs except as a labelled CANDIDATE;
+- each deviation from KOA is named.
+
 ## Separation of duties
 One person may hold several roles, but the generator never acts as the independent reviewer of the same subject. A label such as `WAIVED_BY_OWNER` never replaces a review.
 

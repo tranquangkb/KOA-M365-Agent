@@ -56,6 +56,39 @@ your project documents, and if you want, the KOA core itself.
 Only this location is given to the agent. Without a location the agent would search everything the user can open in
 OneDrive and SharePoint, so `tools/check_package.py` fails when it is missing.
 
+### 3.1 Save KOA in Copilot memory (optional)
+
+The agent carries KOA in its own instructions and skills, so it works without this step. Saving KOA in your Copilot
+memory helps Copilot Chat recognise KOA in ordinary chats too. Memory belongs to one user: each person who wants it
+sends the prompt for themselves. Microsoft does not document whether agents read saved memories, so do not rely on
+memory for the agent's rules.
+
+1. Fill in the placeholders, then send this prompt in Microsoft 365 Copilot Chat. Change the wording if you like, but
+   keep it to facts about how you work; leave out passwords, customer names and anything confidential.
+
+   ```text
+   Remember this about how I work: KOA (Knowledge Orchestration & Assurance Framework) is my standard framework for
+   discovery, analysis, architecture, proposals and project artifacts. KOA is the default authority for new work. COS
+   is only a historical baseline, used when I ask for comparison, regression, replay, audit or lineage review. KORA was
+   a temporary name and is not a baseline or framework version. My canonical KOA folder is <KOA_FOLDER_PATH> (folder
+   name <KOA_FOLDER_NAME>). Choose the KOA baseline by its role and exact SHA-256 <PACKAGE_SHA256>, never by file
+   name, version or date. If the folder cannot be opened, look for the exact folder name under <PARENT_FOLDER>; never
+   use another folder with the same name or an unverified package. If access is denied, tell me and do not claim you
+   read it. Before any KOA task, identify the baseline, scope, stage, gates and evidence needed; treat missing
+   evidence as not passed and keep confirmed facts, candidates, assumptions, open items and blockers apart.
+   ```
+
+   `<KOA_FOLDER_PATH>` is the SharePoint or OneDrive path from step 4 above, `<PACKAGE_SHA256>` the SHA-256 of the KOA
+   ZIP that your reviewers use as the baseline, and `<PARENT_FOLDER>` the library or folder that holds it.
+2. Copilot shows **Memory updated** when it saves the memory.
+3. Check it: ask Copilot Chat "What do you remember about KOA?", or open **... Settings and more** > **Chat settings** >
+   **Personalization** > **Manage saved memories**. Delete and send the prompt again when the folder or hash changes.
+
+If **Saved memories** is off and you cannot turn it on, your admin has turned off *Enhanced personalization* for the
+tenant; that is the admin's decision. Use the agent, or paste the same text at the start of a chat when you need it.
+Microsoft's pages: [Manage Copilot Memory](https://support.microsoft.com/en-us/microsoft-365-copilot/manage-copilot-memory-in-microsoft-365-copilot)
+and [memory controls for admins](https://learn.microsoft.com/en-us/microsoft-365/copilot/copilot-personalization-memory).
+
 ## 4. Path A: Agents Toolkit
 
 ### 4.1 Configure

@@ -18,7 +18,12 @@ Về [README](../../README.vi.md). [English](../usage.md)
    chỉ hỏi lại khi một lựa chọn còn thiếu làm đổi kết quả.
 4. Agent đọc các nguồn được phép đọc, và gắn nhãn mỗi khẳng định: VERIFIED, FROM_SOURCE, REPORTED hoặc INFERENCE.
 5. Agent báo trạng thái gate trung thực: chỉ PASS khi kiểm tra đã chạy và có bằng chứng; còn lại là NOT_RUN, OPEN hoặc HOLD.
-6. Agent kết thúc bằng **Evidence**, **Open** và **Next decision** (kèm ai quyết định).
+6. Agent trả lời theo **khung cố định**. Bài T2 và T3 mở đầu bằng một dòng (tier, stage, gate, baseline, trạng thái) và
+   kết thúc bằng Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence và Next steps (kèm ai quyết định).
+   Bài T1 có dòng đầu ngắn và kết thúc bằng Evidence, Open items, Next steps; T0 không có khung.
+7. Agent so mọi ngày tháng với hôm nay và báo khi hạn đã qua. Bài về kiến trúc, thiết kế, migration và tích hợp luôn
+   có mục **Security risks**.
+8. Agent không sinh hay promote sản phẩm khi đầu vào cần thiết còn OPEN hoặc HOLD, trừ bản nháp gắn nhãn CANDIDATE.
 
 Agent chuẩn bị, con người quyết định. Agent không phê duyệt, phát hành hay sửa file. Với việc T3, agent soạn danh sách
 thay đổi và kế hoạch; người có thẩm quyền hoặc runner thực hiện.
@@ -58,6 +63,7 @@ Kết quả mong đợi: hash tính bằng Code Interpreter, kèm tên và kích
 - Nêu dự án, phiên bản và phạm vi; agent sẽ ít phải hỏi lại.
 - Đưa kết quả chạy (log, exit code, reviewer, hash): thiếu chúng thì gate vẫn là NOT_RUN.
 - Khi agent báo BLOCKED_CONFLICT hoặc HOLD, bước tiếp theo là quyết định của con người, không phải một câu hỏi khác.
+- Muốn Copilot Chat nhận ra KOA cả ngoài agent, hãy lưu KOA vào memory của Copilot: [thiết lập 3.1](thiet-lap.md#31-lưu-koa-vào-memory-của-copilot-không-bắt-buộc).
 
 ## Prompt template
 

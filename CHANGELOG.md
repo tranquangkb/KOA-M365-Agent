@@ -4,6 +4,21 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 `version` in `appPackage/manifest.json` is the version of the app.
 
+## [Unreleased]
+
+### Added
+- KOA operating rules in the instructions and `koa-intake`: KOA as default authority (COS only for comparison,
+  regression, replay, audit or lineage; KORA not a baseline), baseline by role and exact hash, identify baseline,
+  delta, stage, scope, evidence and gates before work, no generating or promoting on OPEN or HOLD inputs, access
+  problems reported.
+- Answer frame for T1-T3 answers: header with tier, stages, gates, baseline and status; closing parts Confirmed,
+  Candidates, Assumptions, Open items, Blockers, Evidence, Next steps.
+- Dates compared with today and passed deadlines flagged; a Security risks section in every architecture, design,
+  migration or integration answer.
+- `koa-change`: change propagation Decision/CR -> Business rule -> Flow -> API -> Data -> Source -> Test -> Evidence,
+  no reuse of a PASS from before a change. `koa-review`: final QA before answering.
+- Setup step 3.1: a prompt to save KOA in Microsoft 365 Copilot memory, and how to check it. Four new eval prompts.
+
 ## [0.7.0] - Unreleased
 
 First public release of KOA Assistant with KOA 0.7.0, numbered like KOA Kit. The KOA files come from the package's

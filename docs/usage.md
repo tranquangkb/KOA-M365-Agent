@@ -18,7 +18,12 @@ Back to [README](../README.md). [Tiếng Việt](vi/su-dung.md)
    asks one question only when a missing choice would change the result.
 4. It reads the sources it is allowed to read, and marks every claim VERIFIED, FROM_SOURCE, REPORTED or INFERENCE.
 5. It gives gate statuses honestly: PASS only when a check ran with evidence; otherwise NOT_RUN, OPEN or HOLD.
-6. It ends with **Evidence**, **Open** and **Next decision** (and who makes it).
+6. It uses a fixed **answer frame**. T2 and T3 answers open with one line (tier, stages, gates, baseline, status) and
+   close with Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence and Next steps (and who decides). T1
+   answers have a short header and close with Evidence, Open items and Next steps; T0 has none.
+7. It compares every date with today and says when a deadline has passed. Architecture, design, migration and
+   integration answers always include a **Security risks** section.
+8. It does not generate or promote artifacts while a needed input is OPEN or HOLD, except as a labelled CANDIDATE.
 
 The agent prepares; people decide. It never approves, releases or changes files. For T3 work it drafts the change
 list and the plan, and a person or a runner does the change.
@@ -59,6 +64,7 @@ Expected: the hash computed with Code Interpreter, with the file name and size, 
 - Name the project, version and scope; the agent asks less.
 - Give run results (logs, exit codes, reviewer and hash): without them gates stay NOT_RUN.
 - When the agent says BLOCKED_CONFLICT or HOLD, the next step is a person's decision, not another prompt.
+- To have Copilot Chat recognise KOA outside the agent too, save it in your Copilot memory: [setup 3.1](setup.md#31-save-koa-in-copilot-memory-optional).
 
 ## Prompt templates
 

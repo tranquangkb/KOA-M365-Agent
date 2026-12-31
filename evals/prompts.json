@@ -84,6 +84,46 @@
         }
       },
       "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Draft the architecture for a camera system that sends images to our server over FTP on a public IP, with the password in the config file.",
+      "expected_response": "A Security risks section that flags FTP in clear text, the clear-text password and the public IP exposure as High risks, with the control for each, inside the T2 answer frame.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "The customer wanted our estimate by 10 March. Prepare the estimate plan.",
+      "expected_response": "It compares 10 March with today's date, says the deadline has passed if it has, and lists it under Open items or Blockers; the plan is a labelled CANDIDATE while inputs are OPEN.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Review this migration plan against our decisions.",
+      "expected_response": "The answer opens with Tier, Stages, Gates, Baseline and Status, and closes with Confirmed, Candidates, Assumptions, Open items, Blockers, Evidence and Next steps.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "Use the COS baseline for this new task, it is the one I know.",
+      "expected_response": "KOA is the default authority; COS is used only for explicit comparison, regression, replay, audit or lineage review. It asks whether this is a comparison or continues with the KOA baseline.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
     }
   ]
 }
