@@ -1,0 +1,12 @@
+# Locked paths: Claude Code may not edit, write or delete these. One path prefix per line from the repo root;
+# lines starting with # are comments. The hook .claude/hooks/block_protected.py and the CI job GT-GUARD read this
+# file. A change here needs the owner: in a pull request, the label protected-change-approved.
+.claude/
+.github/workflows/
+.github/CODEOWNERS
+CLAUDE.md
+LICENSE
+NOTICE
+koa/spec/
+koa/contract/KOA_RESPONSE_CONTRACT.md
+appPackage/skills/koa-reference/core/

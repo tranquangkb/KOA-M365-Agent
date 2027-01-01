@@ -1,0 +1,70 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./.github/workflows/**)",
+      "Write(./.github/workflows/**)",
+      "Edit(./koa/spec/**)",
+      "Write(./koa/spec/**)",
+      "Edit(./koa/contract/KOA_RESPONSE_CONTRACT.md)",
+      "Write(./koa/contract/KOA_RESPONSE_CONTRACT.md)",
+      "Edit(./appPackage/skills/koa-reference/core/**)",
+      "Write(./appPackage/skills/koa-reference/core/**)",
+      "Read(./env/.env.dev)",
+      "Read(./env/.env.local)",
+      "Read(./.env)",
+      "Bash(git merge *)",
+      "Bash(git tag *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh release *)"
+    ],
+    "allow": [
+      "Bash(python3 tools/check_package.py*)",
+      "Bash(python tools/check_package.py*)",
+      "Bash(python3 tools/check_knowledge.py*)",
+      "Bash(python tools/check_knowledge.py*)",
+      "Bash(python3 tools/build_reference.py --check*)",
+      "Bash(python3 tools/check_guard.py*)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git status*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_protected.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate_on_stop.py\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/gate_on_stop.py\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

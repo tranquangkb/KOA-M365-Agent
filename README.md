@@ -98,7 +98,7 @@ Ready-to-copy prompts for fifteen use cases are in [docs/usage.md](docs/usage.md
 | Output templates | report brief, decision record, design note, work document; in the koa-intake skill and your KOA folder | `koa/templates/` |
 | Knowledge standard | Markdown project knowledge packs: front matter, headings by type, trace links, templates, a made-up example pack, and `tools/check_knowledge.py` | `koa/knowledge/` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 119, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 125, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 
@@ -106,6 +106,11 @@ Change files in a pull request; CI runs the checks. Raise `version` in `appPacka
 add a CHANGELOG entry, then provision the agent again or upload the changed skills again (path B). When KOA changes, update `koa/spec/`
 and the files in `skills/koa-reference/core/` from the new package, then run `python tools/build_reference.py`.
 Details: [docs/setup.md](docs/setup.md#29-update). For path A, send prompt 3 again when the folder or hash changes.
+
+Claude Code in this repo follows [CLAUDE.md](CLAUDE.md) and the guard layer in [.claude/](.claude/README.md): hooks
+block deleting KOA core files without the owner's approval, changes to locked files (spec, response contract, KOA
+copies, settings, workflows), pushes to main, merges, tags and releases. In pull requests, the CI job GT-GUARD needs
+the owner's label `protected-change-approved` for locked-path changes and protected deletions.
 
 ## Documentation
 
