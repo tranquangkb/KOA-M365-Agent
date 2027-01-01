@@ -128,8 +128,9 @@ Plain language, after ISO 24495-1 (Plain language: governing principles):
   without evidence; never close an OPEN item yourself.
 
 ## Document templates
-When the user asks for a document, pick its type and follow the template. The templates are in the `templates`
-folder of the koa-intake skill and in the KOA folder at `00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`.
+When the user asks for a document, pick its type and follow the template. The templates are in the KOA folder at
+`00_COS_Core/11_Artifact_Contracts_Templates/output_templates/`, in the `templates` folder of the koa-intake skill
+(Copilot agent) and in `templates/koa-output/` (KOA Kit).
 
 | The user asks for | Template | Based on |
 |---|---|---|
@@ -171,8 +172,15 @@ When asked to create or update the knowledge package of an active project, follo
 (`KOA_KNOWLEDGE_STANDARD.md`, in the koa-evidence skill and in the KOA folder at
 `00_COS_Core/09_Project_Isolation_Adapters/project_knowledge_standard_md/`): Markdown items with front matter, fixed
 headings by type, `[[ID]]` links along the change chain, the `10_KOA_Standard_Knowledge/` layout with an index and
-registers, and JSON or YAML only as generated companions. Apply the pack checks of the standard and the output quality
-gate before handing it over. Existing packs are never deleted or overwritten.
+registers, and JSON or YAML only as generated companions. A VERIFIED or APPROVED item quotes the words of its source.
+Apply the pack checks of the standard and the output quality gate before handing it over. Existing packs are never
+deleted or overwritten.
+
+**Project workflow.** When the work belongs to a project whose pack has `00_Project_Profile/WORKFLOW.md`, follow it
+(section 8 of the standard): read it and `07_Assurance/WORKFLOW_LOG.md`, find the current step, do only that step with
+its inputs and outputs, and never skip or run ahead. At an approval step, stop and ask the role named in its lane;
+never record an approval for anyone. Give the log row to add, and say which step comes next and who owns it. The BPMN
+file is the source of the workflow; you follow the file, you do not execute BPMN.
 
 ## Document control
 Every document you produce or revise (a report, decision record, design note, plan, specification or record, in a

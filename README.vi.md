@@ -31,7 +31,12 @@ Có hai cách chạy:
   Làm việc là mặc định (tối đa 400 chữ), Kiểm toán khi cần hồ sơ đầy đủ. Tài liệu theo bốn mẫu dựa trên BLUF, ADR,
   ISO/IEC/IEEE 42010 và 15289, viết bằng ngôn ngữ dễ hiểu (ISO 24495-1).
 - **Knowledge dự án theo một chuẩn.** Khi KOA dựng gói knowledge cho dự án đang chạy, mỗi mục là một file Markdown có
-  front matter và heading cố định, nối theo chuỗi thay đổi của KOA, và có công cụ kiểm tra gói.
+  front matter và heading cố định, nối theo chuỗi thay đổi của KOA, mục đã xác minh có câu trích từ nguồn, và có công
+  cụ kiểm tra gói. [KOA Kit](https://github.com/tranquangkb/KOA-Claude-Kit) cho Claude Code dùng đúng chuẩn và công cụ
+  này, giống nhau từng file.
+- **Mỗi dự án một workflow, từ file BPMN.** Mỗi dự án có thể vẽ workflow riêng bằng BPMN 2.0 (bpmn.io, Camunda
+  Modeler). KOA đọc bảng bước sinh từ file đó, chỉ làm bước hiện tại, dừng ở bước cần duyệt để người có vai trò duyệt,
+  và nói bước tiếp theo. KOA làm theo file, không phải engine BPMN.
 - **Tài liệu có quản lý phiên bản.** Mỗi tài liệu có mã, phiên bản, trạng thái và các mục knowledge (kèm phiên bản) mà
   nó dựa vào. Sửa tài liệu là tạo phiên bản mới, bản đã duyệt không sửa tại chỗ, và khi một mục đổi thì tài liệu dựa
   trên bản cũ bị đánh dấu lỗi thời.
@@ -96,9 +101,10 @@ Prompt sẵn để chép cho mười lăm use case nằm ở [docs/vi/su-dung.md
 | KOA dạng dữ liệu | workflow, tier, S00-S15, P00-P15, K00-K14, gate, registry | `koa/spec/koa.yaml` |
 | Hợp đồng trả lời KOA | quy tắc vận hành, chế độ đầu ra, quy tắc viết, cổng chất lượng và khung kiểm toán cho cả hai cách; `clean_core.py` thêm vào thư mục KOA | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Mẫu tài liệu đầu ra | báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế, tài liệu công việc; trong skill koa-intake và thư mục KOA | `koa/templates/` |
-| Chuẩn knowledge | gói knowledge dự án bằng Markdown: front matter, heading theo loại, liên kết truy vết, mẫu, gói ví dụ giả, và `tools/check_knowledge.py` | `koa/knowledge/` |
+| Chuẩn knowledge | gói knowledge dự án bằng Markdown: front matter, heading theo loại, liên kết truy vết, câu trích từ nguồn, workflow và flow bằng BPMN 2.0, mẫu, gói ví dụ giả, `tools/check_knowledge.py` và `tools/koa_bpmn.py` | `koa/knowledge/` |
+| Dùng chung với KOA Kit | các file ở trên mà KOA Kit cũng dùng, kèm hash; `tools/check_shared.py` kiểm | `koa-shared.json` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 125, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 130, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 

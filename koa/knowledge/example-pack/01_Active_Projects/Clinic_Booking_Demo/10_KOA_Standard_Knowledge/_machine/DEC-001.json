@@ -14,5 +14,11 @@
     "REQ-001"
   ],
   "approved_by": "Product owner",
-  "approved_on": "2026-12-31"
+  "approved_on": "2026-12-31",
+  "quotes": [
+    {
+      "source": "SRC-002",
+      "text": "We agreed to hold a slot for 15 minutes."
+    }
+  ]
 }

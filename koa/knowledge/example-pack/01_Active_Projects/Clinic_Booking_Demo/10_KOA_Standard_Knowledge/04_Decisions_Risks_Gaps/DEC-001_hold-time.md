@@ -11,6 +11,9 @@ sources: [SRC-002]
 trace_up: [REQ-001]
 approved_by: Product owner
 approved_on: 2026-12-31
+quotes:
+  - source: SRC-002
+    text: "We agreed to hold a slot for 15 minutes."
 ---
 # DEC-001 Hold a slot for 15 minutes while the patient confirms
 

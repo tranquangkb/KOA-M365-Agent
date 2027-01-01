@@ -22,10 +22,13 @@ The Stop hook runs these and blocks while they fail (at most 3 repair rounds, th
 - `python3 tools/check_package.py` (add `--schemas <dir>` for Microsoft's JSON schemas; CI does)
 - `python3 tools/check_knowledge.py koa/knowledge/example-pack/01_Active_Projects/Clinic_Booking_Demo/10_KOA_Standard_Knowledge`
 - `python3 tools/build_reference.py --check` when `koa/spec/` or `koa/agent/` changed
+- `python3 tools/check_shared.py` (files shared with KOA Kit, listed in `koa-shared.json`)
 
 ## Where things are
 - Agent: `appPackage/` (instruction under 8,000 characters, 8 skills at most).
 - One source, checked copies: `koa/contract/` (same text as the koa-intake sections), `koa/templates/` (copied into
   koa-intake), `koa/knowledge/` (copied into koa-evidence). Change the source, copy it, run the checks.
 - Clean KOA build for OneDrive: `tools/clean_core.py` (standard formats only; redacts, never deletes without approval).
+- Files shared with KOA Kit (`koa-shared.json`): a change to one is made in KOA Kit too, in the same words; run
+  `python3 tools/check_shared.py --update` in both, and `--other <kit checkout>` to compare.
 - Update CHANGELOG.md under Unreleased for every change.

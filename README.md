@@ -32,7 +32,12 @@ There are two ways to run it:
   ids), Working by default (at most 400 words), Audit with the full record. Documents follow four templates based on
   BLUF, ADR, ISO/IEC/IEEE 42010 and 15289, written in plain language (ISO 24495-1).
 - **Project knowledge in one standard.** When KOA builds the knowledge pack of an active project, it writes Markdown
-  items with fixed front matter and headings, linked along KOA's change chain, and a checker validates the pack.
+  items with fixed front matter and headings, linked along KOA's change chain, each verified item quoting its source,
+  and a checker validates the pack. The same standard and checker are in [KOA Kit](https://github.com/tranquangkb/KOA-Claude-Kit)
+  for Claude Code, file for file.
+- **A workflow per project, from a BPMN file.** Each project can draw its own workflow in BPMN 2.0 (bpmn.io, Camunda
+  Modeler). KOA reads the step table generated from it, does only the current step, stops at approval steps for the
+  named role and says what comes next. It follows the file; it is not a BPMN engine.
 - **Documents under version control.** Every document has an id, a version, a status and the item versions it is built
   on. A revision is a new version, approved versions are never edited, and a changed item flags its documents stale.
 - **Checked before it is sent.** Every answer passes a 14-check output quality gate; you see one line, `QA: passed 14/14`.
@@ -96,9 +101,10 @@ Ready-to-copy prompts for fifteen use cases are in [docs/usage.md](docs/usage.md
 | KOA as data | workflow, tiers, S00-S15, P00-P15, K00-K14, gates, registries | `koa/spec/koa.yaml` |
 | KOA response contract | operating rules, output modes, writing rules, quality gate and audit frame for both paths; added to your KOA folder by `clean_core.py` | `koa/contract/KOA_RESPONSE_CONTRACT.md` |
 | Output templates | report brief, decision record, design note, work document; in the koa-intake skill and your KOA folder | `koa/templates/` |
-| Knowledge standard | Markdown project knowledge packs: front matter, headings by type, trace links, templates, a made-up example pack, and `tools/check_knowledge.py` | `koa/knowledge/` |
+| Knowledge standard | Markdown project knowledge packs: front matter, headings by type, trace links, quotes from sources, BPMN 2.0 workflows and flows, templates, a made-up example pack, `tools/check_knowledge.py` and `tools/koa_bpmn.py` | `koa/knowledge/` |
+| Shared with KOA Kit | the files above that KOA Kit uses too, with their hashes; `tools/check_shared.py` checks them | `koa-shared.json` |
 | Tools | build skills from the spec, offline checks, clean KOA build for OneDrive or SharePoint, skill ZIPs | `tools/` |
-| Offline checks | 125, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
+| Offline checks | 130, including Microsoft's JSON schemas | `python tools/check_package.py --schemas <dir>` |
 
 ## Updating
 

@@ -114,6 +114,7 @@ Copilot Chat (path A) and in the agent (path B).
 | UC-13 | Report for a manager (Brief mode) | T1-T2 | koa-intake (report brief template) |
 | UC-14 | Knowledge pack for an active project | T2 | koa-evidence (knowledge standard) |
 | UC-15 | Revise a document as a new version | T2 | koa-change, koa-evidence (document control) |
+| UC-16 | Work through a project's own workflow (BPMN) | T2 | koa-intake, koa-evidence (workflow) |
 
 UC-01 is a greeting or thanks (T0) and needs no template.
 
@@ -221,3 +222,16 @@ items CANDIDATE, link them along the change chain, and list the pack checks you 
 Revise <DOC-nnn> version <x.y.z>: <the change>. Make a new version, leave the old one as it is, give the change
 reason, update based_on to the current item versions and the revision history, and list other documents affected.
 ```
+
+**UC-16 Project workflow**
+```text
+For <project>, follow its workflow (00_Project_Profile/WORKFLOW.md and 07_Assurance/WORKFLOW_LOG.md). Tell me the
+current step, do only that step with its inputs, give me the log row to add, and say which step comes next and who
+owns it. Stop at an approval step.
+```
+
+A project's workflow is a BPMN 2.0 file (`00_Project_Profile/WORKFLOW.bpmn`) that you draw in bpmn.io or Camunda
+Modeler, one lane per role; section 8 of `KOA_KNOWLEDGE_STANDARD.md` gives the drawing rules. On a computer, run
+`python tools/check_knowledge.py <pack> --write` to generate the step table `WORKFLOW.md` from it, then upload the
+pack. Each project can have its own workflow with the same agent. KOA follows the file; nothing blocks a skipped step in
+Copilot, so keep approval steps for the decisions that matter.

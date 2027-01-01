@@ -4,11 +4,13 @@
   "title": "Book a slot",
   "project": "Clinic_Booking_Demo",
   "status": "CANDIDATE",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "owner": "Product owner",
   "updated": "2026-12-31",
   "trace_up": [
     "RUL-001",
     "RUL-002"
-  ]
+  ],
+  "bpmn": "FLW-001_book-a-slot.bpmn",
+  "bpmn_sha256": "b0a12463ae5005c164222ffbc70678c2f92833cc6e75827f8e635210eb040a22"
 }

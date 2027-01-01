@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:koa="urn:koa:workflow:1" id="Definitions_Process_Delivery" targetNamespace="urn:koa:example">
+  <bpmn:collaboration id="Collab_Process_Delivery">
+    <bpmn:participant id="Pool_Process_Delivery" name="Clinic booking demo delivery" processRef="Process_Delivery" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Delivery" name="Clinic booking demo delivery" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Business analyst">
+        <bpmn:flowNodeRef>Start_Delivery</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_WriteRequirements</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Architect">
+        <bpmn:flowNodeRef>Task_DraftDesign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReviseDesign</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_3" name="Product owner">
+        <bpmn:flowNodeRef>Task_ApproveDesign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Design</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_4" name="Developer">
+        <bpmn:flowNodeRef>Task_BuildFeature</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_5" name="Tester">
+        <bpmn:flowNodeRef>Task_RunTests</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Delivery</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObjectReference id="Data_Req" name="Requirements" dataObjectRef="Data_Req_obj" />
+    <bpmn:dataObject id="Data_Req_obj" />
+    <bpmn:dataObjectReference id="Data_Design" name="Design note" dataObjectRef="Data_Design_obj" />
+    <bpmn:dataObject id="Data_Design_obj" />
+    <bpmn:dataObjectReference id="Data_Code" name="Pull request" dataObjectRef="Data_Code_obj" />
+    <bpmn:dataObject id="Data_Code_obj" />
+    <bpmn:dataObjectReference id="Data_Evidence" name="Test evidence" dataObjectRef="Data_Evidence_obj" />
+    <bpmn:dataObject id="Data_Evidence_obj" />
+    <bpmn:startEvent id="Start_Delivery" name="Change requested">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_WriteRequirements" name="Write requirements">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Task_WriteRequirements_out0">
+        <bpmn:targetRef>Data_Req</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_DraftDesign" name="Draft design note">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Task_DraftDesign_in0">
+        <bpmn:sourceRef>Data_Req</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="Task_DraftDesign_out0">
+        <bpmn:targetRef>Data_Design</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_ApproveDesign" name="Approve design note" koa:approval="true">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Task_ApproveDesign_in0">
+        <bpmn:sourceRef>Data_Design</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Design" name="Design approved?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_ReviseDesign" name="Revise design note">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Task_ReviseDesign_out0">
+        <bpmn:targetRef>Data_Design</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_BuildFeature" name="Build booking feature">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Task_BuildFeature_in0">
+        <bpmn:sourceRef>Data_Design</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="Task_BuildFeature_out0">
+        <bpmn:targetRef>Data_Code</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_RunTests" name="Run acceptance tests">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Task_RunTests_in0">
+        <bpmn:sourceRef>Data_Code</bpmn:sourceRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="Task_RunTests_out0">
+        <bpmn:targetRef>Data_Evidence</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="End_Delivery" name="Change delivered">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Delivery" targetRef="Task_WriteRequirements" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_WriteRequirements" targetRef="Task_DraftDesign" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_DraftDesign" targetRef="Task_ApproveDesign" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ApproveDesign" targetRef="Gateway_Design" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Gateway_Design" targetRef="Task_BuildFeature" name="approved" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Gateway_Design" targetRef="Task_ReviseDesign" name="rejected" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_ReviseDesign" targetRef="Task_ApproveDesign" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_BuildFeature" targetRef="Task_RunTests" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RunTests" targetRef="End_Delivery" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Process_Delivery">
+    <bpmndi:BPMNPlane id="Plane_Process_Delivery" bpmnElement="Collab_Process_Delivery">
+      <bpmndi:BPMNShape id="Pool_Process_Delivery_di" bpmnElement="Pool_Process_Delivery" isHorizontal="true"><dc:Bounds x="0" y="0" width="1230" height="800" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="30" y="0" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="30" y="160" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_3_di" bpmnElement="Lane_3" isHorizontal="true"><dc:Bounds x="30" y="320" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_4_di" bpmnElement="Lane_4" isHorizontal="true"><dc:Bounds x="30" y="480" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_5_di" bpmnElement="Lane_5" isHorizontal="true"><dc:Bounds x="30" y="640" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Delivery_di" bpmnElement="Start_Delivery"><dc:Bounds x="72" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_WriteRequirements_di" bpmnElement="Task_WriteRequirements"><dc:Bounds x="190" y="40" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DraftDesign_di" bpmnElement="Task_DraftDesign"><dc:Bounds x="340" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApproveDesign_di" bpmnElement="Task_ApproveDesign"><dc:Bounds x="490" y="360" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Design_di" bpmnElement="Gateway_Design" isMarkerVisible="true"><dc:Bounds x="665" y="375" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReviseDesign_di" bpmnElement="Task_ReviseDesign"><dc:Bounds x="640" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuildFeature_di" bpmnElement="Task_BuildFeature"><dc:Bounds x="790" y="520" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RunTests_di" bpmnElement="Task_RunTests"><dc:Bounds x="940" y="680" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Delivery_di" bpmnElement="End_Delivery"><dc:Bounds x="1122" y="702" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Req_di" bpmnElement="Data_Req"><dc:Bounds x="262" y="0" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Design_di" bpmnElement="Data_Design"><dc:Bounds x="412" y="160" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Code_di" bpmnElement="Data_Code"><dc:Bounds x="862" y="480" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Data_Evidence_di" bpmnElement="Data_Evidence"><dc:Bounds x="1012" y="640" width="36" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="90" y="62" /><di:waypoint x="90" y="80" /><di:waypoint x="190" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="240" y="120" /><di:waypoint x="240" y="240" /><di:waypoint x="340" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="390" y="280" /><di:waypoint x="390" y="400" /><di:waypoint x="490" y="400" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="540" y="440" /><di:waypoint x="540" y="400" /><di:waypoint x="665" y="400" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="690" y="425" /><di:waypoint x="690" y="560" /><di:waypoint x="790" y="560" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="690" y="375" /><di:waypoint x="690" y="355" /><di:waypoint x="690" y="355" /><di:waypoint x="690" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="690" y="280" /><di:waypoint x="690" y="300" /><di:waypoint x="540" y="300" /><di:waypoint x="540" y="360" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="840" y="600" /><di:waypoint x="840" y="720" /><di:waypoint x="940" y="720" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="990" y="760" /><di:waypoint x="990" y="720" /><di:waypoint x="1122" y="720" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

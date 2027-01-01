@@ -112,6 +112,7 @@ Copilot Chat (cách A) và trong agent (cách B).
 | UC-13 | Báo cáo cho cấp trên (chế độ Báo cáo) | T1-T2 | koa-intake (mẫu báo cáo ngắn) |
 | UC-14 | Gói knowledge cho dự án đang chạy | T2 | koa-evidence (chuẩn knowledge) |
 | UC-15 | Sửa tài liệu thành phiên bản mới | T2 | koa-change, koa-evidence (kiểm soát tài liệu) |
+| UC-16 | Làm theo workflow riêng của dự án (BPMN) | T2 | koa-intake, koa-evidence (workflow) |
 
 UC-01 là chào hỏi hoặc cảm ơn (T0), không cần template.
 
@@ -219,4 +220,17 @@ mới ở CANDIDATE, nối các mục theo chuỗi thay đổi, và liệt kê c
 Sửa <DOC-nnn> phiên bản <x.y.z>: <thay đổi cần làm>. Tạo phiên bản mới, không sửa bản cũ, ghi lý do thay đổi, cập
 nhật based_on theo phiên bản mục hiện tại và bảng lịch sử sửa đổi, rồi liệt kê tài liệu khác bị ảnh hưởng.
 ```
+
+**UC-16 Workflow riêng của dự án**
+```text
+Với <dự án>, làm theo workflow của dự án (00_Project_Profile/WORKFLOW.md và 07_Assurance/WORKFLOW_LOG.md). Cho tôi
+biết bước hiện tại, chỉ làm bước đó với đầu vào của nó, đưa dòng cần ghi vào sổ, và nói bước tiếp theo, ai làm. Dừng
+ở bước cần duyệt.
+```
+
+Workflow của dự án là một file BPMN 2.0 (`00_Project_Profile/WORKFLOW.bpmn`) vẽ bằng bpmn.io hoặc Camunda Modeler, mỗi
+vai một lane; mục 8 của `KOA_KNOWLEDGE_STANDARD.md` có luật vẽ. Trên máy tính, chạy
+`python tools/check_knowledge.py <gói> --write` để sinh bảng bước `WORKFLOW.md` từ file đó, rồi tải gói lên. Mỗi dự án
+có workflow riêng mà vẫn dùng một agent. KOA làm theo file; trong Copilot không có gì chặn việc bỏ bước, nên đặt bước
+duyệt cho những quyết định quan trọng.
 

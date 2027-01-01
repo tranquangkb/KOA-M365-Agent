@@ -10,6 +10,9 @@ updated: 2026-12-31
 sources: [SRC-002]
 trace_up: [DEC-001]
 verified_by: [TST-001]
+quotes:
+  - source: SRC-002
+    text: "A held slot is released after 15 minutes without confirmation."
 ---
 # RUL-002 A hold ends after 15 minutes
 

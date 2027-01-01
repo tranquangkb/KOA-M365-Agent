@@ -10,6 +10,9 @@ updated: 2026-12-31
 sources: [SRC-001]
 trace_up: []
 verified_by: [TST-001]
+quotes:
+  - source: SRC-001
+    text: "The system shall let a patient book a free appointment slot online."
 ---
 # REQ-001 Patients book a slot online
 
