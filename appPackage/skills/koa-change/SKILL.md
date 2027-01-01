@@ -23,6 +23,9 @@ Every material change travels the whole chain:
 For each link, name the affected artifacts and either regenerate them or mark them `STALE` with the change id. When
 the baseline, scope, requirements, target or control set changes, open a controlled delta and rerun the affected
 validation, gap closure, packaging and acceptance. Never reuse a PASS from before the change.
+Documents follow the change too: every DRAFT, IN_REVIEW or APPROVED document whose `based_on` names an older version
+of a changed item is STALE. List those documents with the change id and propose a new version of each; never edit an
+approved version in place (document control in koa-intake, section 7 of the knowledge standard).
 
 ## Promotion of project knowledge (flow F2)
 `K09 proposal -> K10 applicability -> K06 decision and conflict check -> K08 independent review -> K13 versioned release`. A project fact stays project-local until this flow finishes.

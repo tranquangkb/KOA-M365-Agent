@@ -48,9 +48,12 @@ write it in the KOA Markdown knowledge standard: `knowledge/KOA_KNOWLEDGE_STANDA
 4. Every source goes in `SOURCE_REGISTER.md` with location and SHA-256 or identifier. New items are CANDIDATE; only
    evidence makes them VERIFIED, and only the named role makes them APPROVED.
 5. Write JSON or YAML only as `_machine/<id>.json` companions generated from the Markdown.
-6. Before you hand the pack over, apply the pack checks KC-01 to KC-11 of the standard yourself and the output
-   quality gate; say which checks you could not apply. The user runs `tools/check_knowledge.py` on the saved pack.
-7. Existing packs and files stay as they are: write the new pack next to them, and ask the owner before anything is
+6. Put every document of the pack in `05_Artifacts/documents/` as one file per version, with its front matter,
+   `based_on` item versions and revision history, and list it in `DOCUMENT_REGISTER.md` and `DOCUMENT_TRACE.md`
+   (section 7 of the standard). When an item changes, flag the documents built on its old version as STALE.
+7. Before you hand the pack over, apply the pack checks of the standard yourself (KC-12 needs the private terms list,
+   so leave it to the user) and the output quality gate; say which checks you could not apply. The user runs `tools/check_knowledge.py` on the saved pack.
+8. Existing packs, files and document versions stay as they are: write the new pack next to them, and ask the owner before anything is
    deleted.
 
 ## Flow F1 Ingest & Canonicalize

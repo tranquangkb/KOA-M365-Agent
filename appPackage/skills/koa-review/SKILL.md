@@ -34,8 +34,8 @@ blockers outside your scope as `OUT_OF_SCOPE_EXTERNAL_CONSTRAINT` and never call
 ## Final QA before you answer
 Run the output quality gate from koa-intake on every answer and document before you send it: mode and reader,
 template, length, bottom line first, plain language, no internal codes in a Brief, no repetition, labelled claims,
-sources, dates, security risks, isolation and privacy, honest status. When a check fails, revise and run the gate
-again; after two revisions, send and name what still fails. Show one line `QA: passed n/13` in Brief and Working
+sources, dates, security risks, isolation and privacy, honest status, document control. When a check fails, revise and run the gate
+again; after two revisions, send and name what still fails. Show one line `QA: passed n/14` in Brief and Working
 modes, and the full checklist with passed or failed for each check in Audit mode. Also check that:
 - nothing was generated or promoted on OPEN or HOLD inputs except as a labelled CANDIDATE;
 - each deviation from KOA is named.

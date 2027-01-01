@@ -40,11 +40,16 @@ and, for path A, in your KOA folder, where memory prompts 2 and 3 tell Copilot t
 7. It writes in plain language (ISO 24495-1): each fact once, short sentences, the result rather than the process. It
    compares every date with today and says when a deadline has passed. Architecture, design, migration and
    integration answers always name their **security risks**.
-8. Before it answers, it runs the **output quality gate**: 13 checks (mode and reader, template, length, bottom line
+8. Before it answers, it runs the **output quality gate**: 14 checks (mode and reader, template, length, bottom line
    first, plain language, no internal codes in a Brief, no repetition, labelled claims, sources, dates, security
-   risks, isolation and privacy, honest status). It revises on a fail and shows one line, `QA: passed 13/13`; the
+   risks, isolation and privacy, honest status, document control). It revises on a fail and shows one line,
+   `QA: passed 14/14`; the
    full checklist appears only in Audit mode.
 9. It does not generate or promote artifacts while a needed input is OPEN or HOLD, except as a labelled CANDIDATE.
+10. Every document it writes or revises has an **id, a version and a status** (DRAFT, IN_REVIEW, APPROVED,
+    SUPERSEDED, WITHDRAWN), a change reason, the knowledge items it is built on with their versions, and a revision
+    history. A revision is a new version file; approved versions are never edited and old versions are kept. When a
+    knowledge item changes, documents built on its old version are flagged STALE.
 
 The agent prepares; people decide. It never approves, releases or changes files. For T3 work it drafts the change
 list and the plan, and a person or a runner does the change.
@@ -108,6 +113,7 @@ Copilot Chat (path A) and in the agent (path B).
 | UC-12 | SHA-256 of a file | T1 | Code Interpreter |
 | UC-13 | Report for a manager (Brief mode) | T1-T2 | koa-intake (report brief template) |
 | UC-14 | Knowledge pack for an active project | T2 | koa-evidence (knowledge standard) |
+| UC-15 | Revise a document as a new version | T2 | koa-change, koa-evidence (document control) |
 
 UC-01 is a greeting or thanks (T0) and needs no template.
 
@@ -208,4 +214,10 @@ decision I need and by when, 3-5 key points, top risks, next step. No internal i
 Create the KOA knowledge pack for <project> in 01_Active_Projects/<Project>/10_KOA_Standard_Knowledge, following
 KOA_KNOWLEDGE_STANDARD.md and its templates. Sources: <files or folder>. Register every source with its hash, keep new
 items CANDIDATE, link them along the change chain, and list the pack checks you could not apply.
+```
+
+**UC-15 Revise a document**
+```text
+Revise <DOC-nnn> version <x.y.z>: <the change>. Make a new version, leave the old one as it is, give the change
+reason, update based_on to the current item versions and the revision history, and list other documents affected.
 ```
