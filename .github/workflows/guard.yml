@@ -1,0 +1,30 @@
+# GT-GUARD: locked paths and protected deletions need the owner's label. Read-only: no secrets, no deployment.
+# Runs again when a label is added or removed, so adding protected-change-approved turns it green.
+name: guard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions:
+  contents: read
+concurrency:
+  group: guard-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gt-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: GT-GUARD
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'protected-change-approved') }}
+        run: |
+          if [ "$APPROVED" = "true" ]; then
+            python3 tools/check_guard.py --base "$BASE_SHA" --approved
+          else
+            python3 tools/check_guard.py --base "$BASE_SHA"
+          fi

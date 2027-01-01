@@ -6,8 +6,8 @@ All notable changes to KOA Assistant for Microsoft 365 Copilot. The format follo
 
 ## [Unreleased]
 
-Shorter, standard answers and standard project knowledge, after three months of real use showed long, over-detailed
-output that was hard to send to managers.
+Shorter, standard answers, standard project knowledge and document control, after three months of real use showed
+long, over-detailed output that was hard to send to managers, and a guard layer for Claude Code.
 
 ### Added
 - Three output modes in the response contract, the agent instruction and the koa-intake skill: **Brief** for managers
@@ -52,6 +52,19 @@ output that was hard to send to managers.
   four output templates and three new knowledge templates carry document control; the example pack has three document
   versions. Output quality gate check 14 is document control. UC-15 prompt template; memory prompt 2 adds the rule.
   `check_package.py`: 119 checks.
+
+- Guard layer for Claude Code working in this repo, modeled on KOA Kit: `.claude/settings.json` with permissions and
+  hooks; `.claude/hooks/block_protected.py` (PreToolUse) blocks edits to locked paths (`.claude/protected-paths.txt`: `.claude/`, workflows, CODEOWNERS, `CLAUDE.md`, LICENSE, NOTICE,
+  `koa/spec/`, `koa/contract/KOA_RESPONSE_CONTRACT.md`, `appPackage/skills/koa-reference/core/`), deleting, moving
+  or renaming files under no-delete paths (`.claude/no-delete-paths.txt`: any `00_COS_Core/` folder, `koa/`,
+  `appPackage/skills/`) unless listed with a reason in `.claude/approved-deletions.txt`, pushes to main, force
+  pushes, merges, tags and releases; `.claude/hooks/gate_on_stop.py` (Stop, SubagentStop) blocks stopping while the
+  offline checks fail, at most 3 rounds.
+- `CLAUDE.md` with the owner's rules and the checks to run; `.claude/README.md`.
+- CI job GT-GUARD (`.github/workflows/guard.yml`, `tools/check_guard.py`): a pull request that changes a locked path
+  or deletes a protected file fails until the owner adds the label `protected-change-approved`. Read-only, no
+  secrets; no `claude.yml`.
+- `check_package.py` tests the hook on sample calls, an approved deletion and GT-GUARD on sample changes (125 checks).
 
 ### Changed
 - The answer frame (header line and seven closing parts) is now the Audit frame, used only in Audit mode; empty parts

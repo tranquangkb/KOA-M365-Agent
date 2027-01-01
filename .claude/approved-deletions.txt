@@ -1,0 +1,3 @@
+# Deletions the owner approved: one line per file, "<path><TAB><reason>", path from the repo root (or from the
+# folder that holds 00_COS_Core). Only the owner edits this file (it is a locked path). Empty means: no deletion is
+# approved.

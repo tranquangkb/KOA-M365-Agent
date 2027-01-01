@@ -274,6 +274,70 @@ def main() -> int:
                    "non-standard file with its hash")
         check(ok3, "clean_core.py --keep-all-formats keeps the originals (a valid redacted xlsx) next to their Markdown versions")
 
+    # Claude Code guard layer (.claude): the hook blocks locked paths, protected deletions and banned commands, an
+    # approved deletion passes, the settings point to hooks that exist, and GT-GUARD flags the same changes in a PR
+    hook = ROOT / ".claude" / "hooks" / "block_protected.py"
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    cmds = [h["command"] for ev in settings.get("hooks", {}).values() for m in ev for h in m["hooks"]]
+    check(all((ROOT / ".claude" / "hooks" / c.split("/hooks/")[1].strip('"')).exists() for c in cmds) and len(cmds) >= 3,
+          "the Claude Code settings point to hooks that exist (PreToolUse, Stop, SubagentStop)")
+    locked_list = (ROOT / ".claude" / "protected-paths.txt").read_text(encoding="utf-8")
+    check(all(x in locked_list for x in ("koa/spec/", "koa/contract/KOA_RESPONSE_CONTRACT.md", ".claude/",
+                                         "appPackage/skills/koa-reference/core/")),
+          "the locked paths include the spec, the response contract, the KOA copies and .claude")
+    check("**/00_COS_Core/" in (ROOT / ".claude" / "no-delete-paths.txt").read_text(encoding="utf-8"),
+          "no file in any 00_COS_Core folder may be deleted without approval")
+
+    def hook_exit(tool: str, inp: dict, script: pathlib.Path = hook) -> int:
+        payload = json.dumps({"tool_name": tool, "tool_input": inp, "cwd": str(ROOT)})
+        env = {k: v for k, v in __import__("os").environ.items() if k != "KOA_PROTECTED_CHANGE_APPROVED"}
+        return subprocess.run([sys.executable, str(script)], input=payload, capture_output=True, text=True,
+                              env=env).returncode
+
+    cases = [
+        ("Edit", {"file_path": str(ROOT / "koa/spec/koa.yaml")}, 2),
+        ("Write", {"file_path": str(ROOT / "koa/contract/KOA_RESPONSE_CONTRACT.md")}, 2),
+        ("Edit", {"file_path": str(ROOT / "docs/usage.md")}, 0),
+        ("Edit", {"file_path": str(ROOT / "koa/templates/KOA_TEMPLATE_REPORT_BRIEF.md")}, 0),
+        ("Bash", {"command": "rm koa/templates/KOA_TEMPLATE_REPORT_BRIEF.md"}, 2),
+        ("Bash", {"command": "cd /data/KOA/00_COS_Core && rm README.md"}, 2),
+        ("Bash", {"command": "git rm appPackage/skills/koa-gates/SKILL.md"}, 2),
+        ("Bash", {"command": "find /data/KOA/00_COS_Core -name '*.log' -delete"}, 2),
+        ("Bash", {"command": "echo x >> koa/spec/koa.yaml"}, 2),
+        ("Bash", {"command": "rm -rf build/"}, 0),
+        ("Bash", {"command": "git push -u origin my-branch"}, 0),
+        ("Bash", {"command": "git push origin main"}, 2),
+        ("Bash", {"command": "git push --force origin my-branch"}, 2),
+        ("Bash", {"command": "gh pr merge 8"}, 2),
+        ("Bash", {"command": "git tag V0.8.0"}, 2),
+    ]
+    wrong = [f"{tool} {inp}" for tool, inp, want in cases if hook_exit(tool, inp) != want]
+    check(not wrong, f"the guard hook blocks {sum(w == 2 for *_, w in cases)} and allows "
+                     f"{sum(w == 0 for *_, w in cases)} sample calls" + (f"; wrong: {wrong}" if wrong else ""))
+    import shutil
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        g = pathlib.Path(tmp) / ".claude"
+        shutil.copytree(ROOT / ".claude", g)
+        (g / "approved-deletions.txt").write_text("koa/templates/old.md\tsuperseded by the new template; owner "
+                                                  "approved\n", encoding="utf-8")
+        inp = {"command": "rm koa/templates/old.md"}
+        payload = json.dumps({"tool_name": "Bash", "tool_input": inp, "cwd": tmp})
+        rc_ok = subprocess.run([sys.executable, str(g / "hooks" / "block_protected.py")], input=payload,
+                               capture_output=True, text=True).returncode
+        payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm koa/templates/other.md"}, "cwd": tmp})
+        rc_no = subprocess.run([sys.executable, str(g / "hooks" / "block_protected.py")], input=payload,
+                               capture_output=True, text=True).returncode
+        check(rc_ok == 0 and rc_no == 2, "a deletion the owner approved with a reason passes; any other is blocked")
+    import check_guard as cg
+    locked_p, nodel_p = cg.prefixes("protected-paths.txt"), cg.prefixes("no-delete-paths.txt")
+    sample = ["M\tdocs/usage.md", "A\tkoa/templates/new.md", "M\tkoa/contract/KOA_RESPONSE_CONTRACT.md",
+              "D\tkoa/knowledge/templates/KOA_KN_RULE.md", "R100\tappPackage/skills/koa-gates/SKILL.md\tx/SKILL.md",
+              "M\t.github/workflows/ci.yml"]
+    found = cg.violations(sample, locked_p, nodel_p)
+    check(len(found) == 4 and not any("docs/usage.md" in f or "new.md" in f for f in found),
+          f"GT-GUARD flags locked-path changes and protected deletions, and lets other changes through ({len(found)} of 6)")
+
     # Skills
     skills = da.get("agent_skills", [])
     check(0 < len(skills) <= LIMITS["skills"], f"{len(skills)} skills (max {LIMITS['skills']})")

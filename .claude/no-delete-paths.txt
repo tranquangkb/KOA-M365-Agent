@@ -1,0 +1,7 @@
+# No-delete paths: files here may be added and edited, but never deleted, moved away or renamed without the owner's
+# approval and a reason (owner rule of 2026-12-31 for KOA core files). One path prefix per line from the repo root;
+# a line starting with **/ matches that folder anywhere, for example in a KOA package folder you open with Claude
+# Code. An approved deletion goes in .claude/approved-deletions.txt.
+**/00_COS_Core/
+koa/
+appPackage/skills/

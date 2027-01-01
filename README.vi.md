@@ -98,7 +98,7 @@ Prompt sẵn để chép cho mười lăm use case nằm ở [docs/vi/su-dung.md
 | Mẫu tài liệu đầu ra | báo cáo ngắn, hồ sơ quyết định, ghi chú thiết kế, tài liệu công việc; trong skill koa-intake và thư mục KOA | `koa/templates/` |
 | Chuẩn knowledge | gói knowledge dự án bằng Markdown: front matter, heading theo loại, liên kết truy vết, mẫu, gói ví dụ giả, và `tools/check_knowledge.py` | `koa/knowledge/` |
 | Công cụ | sinh skill từ spec, kiểm tra offline, build KOA sạch cho OneDrive hoặc SharePoint, ZIP skill | `tools/` |
-| Kiểm tra offline | 119, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
+| Kiểm tra offline | 125, gồm cả JSON schema của Microsoft | `python tools/check_package.py --schemas <dir>` |
 
 ## Cập nhật
 
@@ -106,6 +106,11 @@ Sửa qua pull request; CI chạy các kiểm tra. Tăng `version` trong `appPac
 provision lại agent hoặc tải lại các skill đã đổi (cách B). Khi KOA đổi, cập nhật `koa/spec/` và các file trong
 `skills/koa-reference/core/` theo gói mới, rồi chạy `python tools/build_reference.py`. Chi tiết:
 [docs/vi/thiet-lap.md](docs/vi/thiet-lap.md#29-cập-nhật). Với cách A, gửi lại prompt 3 khi thư mục hoặc hash đổi.
+
+Claude Code trong repo này theo [CLAUDE.md](CLAUDE.md) và lớp chặn trong [.claude/](.claude/README.md): hook chặn xoá
+file lõi KOA khi chưa được chủ framework duyệt, chặn sửa file bị khoá (spec, hợp đồng trả lời, bản sao KOA, settings,
+workflow), chặn push lên main, merge, tạo tag và release. Trong pull request, job CI GT-GUARD cần nhãn
+`protected-change-approved` của chủ repo cho thay đổi ở file bị khoá và việc xoá file được bảo vệ.
 
 ## Tài liệu
 
