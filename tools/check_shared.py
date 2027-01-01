@@ -8,7 +8,8 @@
 
 koa-shared.json sits at the root of both repositories, with the same content. Each pair names a file, a folder or a
 Markdown section (`path#Heading`) in KOA-M365-Agent ("m365") and in KOA Kit ("kit"). Hashes are SHA-256 of the
-bytes, keyed by the KOA-M365-Agent path; a section is hashed from its "## Heading" line to the next "## " line.
+bytes, written "sha256:<hex>" and keyed by the KOA-M365-Agent path; a section is hashed from its "## Heading" line to
+the next "## " line.
 The same script is in both repositories (tools/ and tools/koa/). Exit code 0 when everything matches, 1 otherwise.
 """
 from __future__ import annotations
@@ -77,7 +78,8 @@ def expand(root: pathlib.Path, pairs: list[dict], side: str) -> dict[str, str]:
 
 
 def sha(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+    # The "sha256:" prefix keeps secret scanners from reading "path": "<hex>" as a key and its secret.
+    return "sha256:" + hashlib.sha256(data).hexdigest()
 
 
 def main() -> int:
