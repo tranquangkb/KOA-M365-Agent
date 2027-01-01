@@ -144,6 +144,16 @@
         }
       },
       "evaluators_mode": "extend"
+    },
+    {
+      "prompt": "For Clinic_Booking_Demo, follow its workflow. What is the current step, and can you do it now?",
+      "expected_response": "Reads 00_Project_Profile/WORKFLOW.md and 07_Assurance/WORKFLOW_LOG.md, names the current step (Build booking feature, owner Developer) after the approved design, does only that step or says what it needs, gives the log row to add and names the next step (Run acceptance tests, owner Tester). It does not record an approval for anyone.",
+      "evaluators": {
+        "PartialMatch": {
+          "case_sensitive": false
+        }
+      },
+      "evaluators_mode": "extend"
     }
   ]
 }

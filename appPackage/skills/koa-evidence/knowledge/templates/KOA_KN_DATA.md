@@ -8,6 +8,7 @@ version: 0.1.0
 owner: <role>
 updated: <YYYY-MM-DD>
 sources: []            # SRC ids; required before VERIFIED
+quotes: []             # {source: SRC-nnn, text: \"words copied from it\"}; required before VERIFIED
 trace_up: []           # api, flow, rule (at least one)
 verified_by: []        # TST ids
 open_items: []

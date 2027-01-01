@@ -10,6 +10,9 @@ updated: 2026-12-31
 sources: [SRC-001]
 trace_up: [REQ-001]
 verified_by: [TST-002]
+quotes:
+  - source: SRC-001
+    text: "A slot can be booked only if it starts within 30 days of today."
 ---
 # RUL-001 Bookings open up to 30 days ahead
 

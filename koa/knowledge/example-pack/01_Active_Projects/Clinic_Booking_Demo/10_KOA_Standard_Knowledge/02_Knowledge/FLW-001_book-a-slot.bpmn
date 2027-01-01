@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:koa="urn:koa:workflow:1" id="Definitions_Process_BookSlot" targetNamespace="urn:koa:example">
+  <bpmn:collaboration id="Collab_Process_BookSlot">
+    <bpmn:participant id="Pool_Process_BookSlot" name="Book a slot" processRef="Process_BookSlot" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_BookSlot" name="Book a slot" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_1" name="Patient">
+        <bpmn:flowNodeRef>Start_Book</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_PickSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Free</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_2" name="Booking system">
+        <bpmn:flowNodeRef>Task_HoldSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_BookSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReleaseSlot</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Booked</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Book" name="Booking page opened">
+      <bpmn:outgoing>Flow_B1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_PickSlot" name="Pick free slot">
+      <bpmn:incoming>Flow_B1</bpmn:incoming>
+      <bpmn:outgoing>Flow_B2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_HoldSlot" name="Hold the slot">
+      <bpmn:incoming>Flow_B2</bpmn:incoming>
+      <bpmn:outgoing>Flow_B3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_Confirm" name="Confirmed within 15 minutes?" default="Flow_B5">
+      <bpmn:incoming>Flow_B3</bpmn:incoming>
+      <bpmn:outgoing>Flow_B4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_B5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_BookSlot" name="Book the slot">
+      <bpmn:incoming>Flow_B4</bpmn:incoming>
+      <bpmn:outgoing>Flow_B6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_ReleaseSlot" name="Release the slot">
+      <bpmn:incoming>Flow_B5</bpmn:incoming>
+      <bpmn:outgoing>Flow_B7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Booked" name="Slot booked">
+      <bpmn:incoming>Flow_B6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Free" name="Slot free again">
+      <bpmn:incoming>Flow_B7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_B1" sourceRef="Start_Book" targetRef="Task_PickSlot" />
+    <bpmn:sequenceFlow id="Flow_B2" sourceRef="Task_PickSlot" targetRef="Task_HoldSlot" />
+    <bpmn:sequenceFlow id="Flow_B3" sourceRef="Task_HoldSlot" targetRef="Gateway_Confirm" />
+    <bpmn:sequenceFlow id="Flow_B4" sourceRef="Gateway_Confirm" targetRef="Task_BookSlot" name="confirmed" />
+    <bpmn:sequenceFlow id="Flow_B5" sourceRef="Gateway_Confirm" targetRef="Task_ReleaseSlot" name="hold expired" />
+    <bpmn:sequenceFlow id="Flow_B6" sourceRef="Task_BookSlot" targetRef="End_Booked" />
+    <bpmn:sequenceFlow id="Flow_B7" sourceRef="Task_ReleaseSlot" targetRef="End_Free" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Process_BookSlot">
+    <bpmndi:BPMNPlane id="Plane_Process_BookSlot" bpmnElement="Collab_Process_BookSlot">
+      <bpmndi:BPMNShape id="Pool_Process_BookSlot_di" bpmnElement="Pool_Process_BookSlot" isHorizontal="true"><dc:Bounds x="0" y="0" width="1230" height="320" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_1_di" bpmnElement="Lane_1" isHorizontal="true"><dc:Bounds x="30" y="0" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_2_di" bpmnElement="Lane_2" isHorizontal="true"><dc:Bounds x="30" y="160" width="1200" height="160" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Book_di" bpmnElement="Start_Book"><dc:Bounds x="72" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PickSlot_di" bpmnElement="Task_PickSlot"><dc:Bounds x="190" y="40" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HoldSlot_di" bpmnElement="Task_HoldSlot"><dc:Bounds x="340" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Confirm_di" bpmnElement="Gateway_Confirm" isMarkerVisible="true"><dc:Bounds x="515" y="215" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BookSlot_di" bpmnElement="Task_BookSlot"><dc:Bounds x="640" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReleaseSlot_di" bpmnElement="Task_ReleaseSlot"><dc:Bounds x="640" y="200" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Booked_di" bpmnElement="End_Booked"><dc:Bounds x="822" y="222" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Free_di" bpmnElement="End_Free"><dc:Bounds x="822" y="62" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_B1_di" bpmnElement="Flow_B1"><di:waypoint x="90" y="62" /><di:waypoint x="90" y="80" /><di:waypoint x="190" y="80" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B2_di" bpmnElement="Flow_B2"><di:waypoint x="240" y="120" /><di:waypoint x="240" y="240" /><di:waypoint x="340" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B3_di" bpmnElement="Flow_B3"><di:waypoint x="390" y="280" /><di:waypoint x="390" y="240" /><di:waypoint x="515" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B4_di" bpmnElement="Flow_B4"><di:waypoint x="540" y="215" /><di:waypoint x="540" y="240" /><di:waypoint x="640" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B5_di" bpmnElement="Flow_B5"><di:waypoint x="540" y="215" /><di:waypoint x="540" y="240" /><di:waypoint x="640" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B6_di" bpmnElement="Flow_B6"><di:waypoint x="690" y="280" /><di:waypoint x="690" y="240" /><di:waypoint x="822" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_B7_di" bpmnElement="Flow_B7"><di:waypoint x="690" y="200" /><di:waypoint x="690" y="80" /><di:waypoint x="822" y="80" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

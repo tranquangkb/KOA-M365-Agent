@@ -15,5 +15,11 @@
   ],
   "verified_by": [
     "TST-002"
+  ],
+  "quotes": [
+    {
+      "source": "SRC-001",
+      "text": "A slot can be booked only if it starts within 30 days of today."
+    }
   ]
 }

@@ -30,7 +30,7 @@ TEMPLATE_NAMES = ("KOA_TEMPLATE_DECISION_RECORD.md", "KOA_TEMPLATE_DESIGN_NOTE.m
 KN_TEMPLATES = tuple(f"KOA_KN_{n}.md" for n in (
     "PROFILE", "REQUIREMENT", "DECISION", "RULE", "FLOW", "API", "DATA", "COMPONENT", "TEST", "EVIDENCE", "GLOSSARY",
     "00_INDEX", "SOURCE_REGISTER", "RAID_REGISTER", "GAP_REGISTER", "ARTIFACT_REGISTER", "LESSONS", "GATE_RESULTS",
-    "REVIEW_REPORT", "TRACE_MATRIX", "DOCUMENT", "DOCUMENT_REGISTER", "DOCUMENT_TRACE"))
+    "REVIEW_REPORT", "TRACE_MATRIX", "DOCUMENT", "DOCUMENT_REGISTER", "DOCUMENT_TRACE", "WORKFLOW", "WORKFLOW_LOG"))
 LIMITS = {
     "instructions": 8000, "name": 100, "description": 1000, "starters": 12, "disclaimer": 500,
     "skills": 8, "skill_chars": 20000, "skill_files": 350, "skill_depth": 3, "package_bytes": 10 * 1024 * 1024,
@@ -194,6 +194,50 @@ def main() -> int:
               "even after --write")
     check(len(pack.docs) >= 3 and {d["fm"].get("status") for d in pack.docs.values()} >= {"APPROVED", "SUPERSEDED"},
           f"the example pack has versioned documents ({len(pack.docs)} versions)")
+    same = []
+    for f in sorted(kdir.rglob("*.md")):
+        t = f.read_text(encoding="utf-8")
+        end = t.find("\n---\n", 4)
+        if t.startswith("---\n") and end > 0:
+            same.append(ck.plain(ck.yaml.safe_load(t[4:end]) or {}) == ck.plain(ck.mini_yaml(t[4:end])))
+    saved, ck.yaml = ck.yaml, None
+    try:
+        no_yaml = {k: v for k, v in ck.run(example).errors.items() if v and k != "KC-12"}
+    finally:
+        ck.yaml = saved
+    check(all(same) and not no_yaml, f"check_knowledge.py reads the front matter the same without PyYAML "
+          f"({len(same)} files; KOA Kit runs without it)" + (f": {no_yaml}" if no_yaml else ""))
+    wfl = [i for i in pack.items.values() if i["fm"].get("type") == "workflow"]
+    check(len(wfl) == 1 and (example / "00_Project_Profile" / "WORKFLOW.bpmn").is_file()
+          and any(i["fm"].get("bpmn") for i in pack.items.values() if i["fm"].get("type") == "flow"),
+          "the example pack has a project workflow and a flow drawn in BPMN 2.0, with generated step tables")
+    with tempfile.TemporaryDirectory() as tmp:
+        wfp = pathlib.Path(tmp) / "pack"
+        shutil.copytree(example, wfp)
+        bp = next((wfp / "02_Knowledge").glob("FLW-001*.bpmn"))
+        bp.write_text(bp.read_text(encoding="utf-8").replace('name="Pick free slot"', 'name="Pick"'), encoding="utf-8")
+        wmd = wfp / "00_Project_Profile" / "WORKFLOW.md"
+        wmd.write_text(wmd.read_text(encoding="utf-8").replace("| Draft design note |", "| Draft design |"),
+                       encoding="utf-8")
+        log = wfp / "07_Assurance" / "WORKFLOW_LOG.md"
+        log.write_text(log.read_text(encoding="utf-8").replace(
+            "| Task_WriteRequirements | DONE |", "| Task_BuildFeature | DONE |"), encoding="utf-8")
+        req = next((wfp / "02_Knowledge").glob("REQ-001*.md"))
+        req.write_text(req.read_text(encoding="utf-8").replace("book a free appointment slot online.\"",
+                                                               "book any slot online.\""), encoding="utf-8")
+        brief = wfp.parent / "sources" / "project-brief.md"
+        brief.parent.mkdir()
+        shutil.copy(example.parent / "sources" / "project-brief.md", brief)
+        pw = ck.run(wfp)
+        failed = {k for k, v in pw.errors.items() if v}
+        check({"KC-16", "KC-17", "KC-19", "KC-20"} <= failed,
+              f"check_knowledge.py catches a bad BPMN task name, an edited step table, a quote not in its source and a "
+              f"step done out of order ({sorted(failed)})")
+        log.write_text(log.read_text(encoding="utf-8").replace("| Task_BuildFeature | DONE |",
+                                                               "| Task_WriteRequirements | DONE |").replace(
+            "| APPROVED | Product owner |", "| APPROVED | Architect |"), encoding="utf-8")
+        check(any("approved by the role Product owner" in m for m in ck.run(wfp).errors["KC-20"]),
+              "check_knowledge.py catches an approval recorded by the wrong role")
 
     # clean_core.py on a sample ZIP (no real data): keeps every core file, redacts in place, adds Markdown versions,
     # keeps only md, json and yaml by default (other formats only as their Markdown version, listed in the manifest),

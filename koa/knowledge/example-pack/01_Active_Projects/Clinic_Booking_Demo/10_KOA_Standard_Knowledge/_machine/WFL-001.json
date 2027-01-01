@@ -1,0 +1,13 @@
+{
+  "id": "WFL-001",
+  "type": "workflow",
+  "title": "Delivery workflow for a change",
+  "project": "Clinic_Booking_Demo",
+  "status": "CANDIDATE",
+  "version": "0.1.0",
+  "owner": "Product owner",
+  "updated": "2026-12-31",
+  "bpmn": "WORKFLOW.bpmn",
+  "bpmn_sha256": "bd923fc0ab1135bccd5a863e6cdf108af0a37e8b7c14bfad5729da16d792c009",
+  "open_items": []
+}

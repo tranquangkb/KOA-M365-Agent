@@ -30,3 +30,4 @@ Rebuilt by `tools/check_knowledge.py --write`; do not edit the table by hand.
 | RUL-002 | rule | VERIFIED | A hold ends after 15 minutes | 02_Knowledge/RUL-002_hold-expiry.md |
 | TST-001 | test | VERIFIED | A hold ends after 15 minutes | 07_Assurance/TST-001_hold-expires.md |
 | TST-002 | test | CANDIDATE | Slots beyond 30 days cannot be booked | 07_Assurance/TST-002_booking-window.md |
+| WFL-001 | workflow | CANDIDATE | Delivery workflow for a change | 00_Project_Profile/WORKFLOW.md |

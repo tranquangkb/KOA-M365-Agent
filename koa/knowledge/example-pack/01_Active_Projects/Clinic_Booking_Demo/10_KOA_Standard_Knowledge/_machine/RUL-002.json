@@ -15,5 +15,11 @@
   ],
   "verified_by": [
     "TST-001"
+  ],
+  "quotes": [
+    {
+      "source": "SRC-002",
+      "text": "A held slot is released after 15 minutes without confirmation."
+    }
   ]
 }
